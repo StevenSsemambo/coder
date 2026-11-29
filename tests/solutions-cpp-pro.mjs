@@ -1,6 +1,7 @@
 // Reference solutions for the C++ Pro course (real C++, see docs/CPP-PRO-TRACK.md). Every exercise must have one
 // here, it must pass all its tests on the real compiler, and the starter must NOT pass.
 import { progPro, progProFn } from '../src/content/cpp-pro/shared.js';
+import { PRODUCT as CAP_PRODUCT, INVENTORY as CAP_INVENTORY, INC_CAP, FINAL as CAP_FINAL } from '../src/content/cpp-pro/capstone.js';
 import { SHOP_PARTS } from '../src/content/cpp-pro/shop.js';
 
 const INC_OPT19 = '#include <iostream>\n#include <string>\n#include <vector>\n#include <optional>\n#include <variant>';
@@ -1935,4 +1936,114 @@ public:
     string text = out.str();
     cout << "Receipt: " << text << endl;
     cout << "Length: " << text.size() << endl;`, INC_STM20),
+
+  'cppp21-sell': progProFn(CAP_PRODUCT + '\n\n' + CAP_INVENTORY(String.raw`    variant<int, string> sell(const string &name, int qty) {
+        auto it = items.find(name);
+        if (it == items.end()) {
+            return string("no such product");
+        }
+        if (qty <= 0) {
+            return string("quantity must be above zero");
+        }
+        if (!it->second.removeStock(qty)) {
+            return "only " + to_string(it->second.getStock()) + " left";
+        }
+        return qty * it->second.getPrice();
+    }`), String.raw`    Inventory shop;
+    shop.add("rolex", 2000, 30);
+    shop.add("soda", 1500, 4);
+    string name;
+    int qty;
+    while (cin >> name >> qty) {
+        variant<int, string> r = shop.sell(name, qty);
+        if (holds_alternative<int>(r)) {
+            cout << name << ": earned " << get<int>(r) << endl;
+        } else {
+            cout << name << ": " << get<string>(r) << endl;
+        }
+    }`, INC_CAP),
+  'cppp21-low': progProFn(CAP_PRODUCT + '\n\n' + CAP_INVENTORY(String.raw`    vector<string> lowStock(int limit) const {
+        vector<string> names;
+        for (const auto &entry : items) {
+            if (entry.second.getStock() < limit) {
+                names.push_back(entry.first);
+            }
+        }
+        return names;
+    }`), String.raw`    Inventory shop;
+    shop.add("rolex", 2000, 30);
+    shop.add("soda", 1500, 4);
+    shop.add("tea", 500, 100);
+    shop.add("mandazi", 300, 12);
+    int limit;
+    while (cin >> limit) {
+        vector<string> names = shop.lowStock(limit);
+        if (names.empty()) {
+            cout << "Low: none" << endl;
+        } else {
+            cout << "Low:";
+            for (const string &n : names) {
+                cout << " " << n;
+            }
+            cout << endl;
+        }
+    }`, INC_CAP),
+  'cppp21-best': progProFn(CAP_PRODUCT + '\n\n' + CAP_INVENTORY(String.raw`    optional<string> mostValuable() const {
+        if (items.empty()) {
+            return nullopt;
+        }
+        string bestName;
+        int bestValue = -1;
+        for (const auto &entry : items) {
+            if (entry.second.value() > bestValue) {
+                bestValue = entry.second.value();
+                bestName = entry.first;
+            }
+        }
+        return bestName;
+    }`), String.raw`    Inventory shop;
+    string name;
+    int price, qty;
+    while (cin >> name >> price >> qty) {
+        shop.add(name, price, qty);
+    }
+    optional<string> best = shop.mostValuable();
+    if (best) {
+        cout << "Most valuable: " << *best << endl;
+    } else {
+        cout << "Empty inventory" << endl;
+    }`, INC_CAP),
+  'cppp21-commands': progProFn(CAP_PRODUCT + '\n\n' + CAP_INVENTORY(), String.raw`    Inventory shop;
+    string line;
+    while (getline(cin, line)) {
+        istringstream in(line);
+        string cmd;
+        if (!(in >> cmd)) {
+            continue;
+        }
+        if (cmd == "quit") {
+            break;
+        } else if (cmd == "add") {
+            string name;
+            int price, qty;
+            if (!(in >> name >> price >> qty)) {
+                cout << "Usage: add NAME PRICE QTY" << endl;
+            } else if (shop.add(name, price, qty)) {
+                cout << "Added " << name << endl;
+            } else {
+                cout << "Cannot add " << name << endl;
+            }
+        } else if (cmd == "find") {
+            string name;
+            in >> name;
+            optional<Product> p = shop.find(name);
+            if (p) {
+                cout << name << ": price " << p->getPrice() << ", stock " << p->getStock() << endl;
+            } else {
+                cout << name << " not found" << endl;
+            }
+        } else {
+            cout << "Unknown command: " << cmd << endl;
+        }
+    }`, INC_CAP),
 };
