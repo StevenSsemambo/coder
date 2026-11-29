@@ -3,6 +3,8 @@
 import { progPro, progProFn } from '../src/content/cpp-pro/shared.js';
 import { SHOP_PARTS } from '../src/content/cpp-pro/shop.js';
 
+const INC_OPT19 = '#include <iostream>\n#include <string>\n#include <vector>\n#include <optional>\n#include <variant>';
+const INC_STM20 = '#include <iostream>\n#include <string>\n#include <vector>\n#include <sstream>\n#include <iomanip>';
 const P = (body) => progPro(body);
 const INC_V = '#include <iostream>\n#include <string>\n#include <vector>';
 const PV = (body) => progPro(body, INC_V);
@@ -1799,4 +1801,138 @@ public:
     }
     cout << "closing" << endl;
     pool.closeAll();`),
+
+  'cppp19-parse': progProFn(String.raw`optional<int> parseAmount(const string &s) {
+    if (s.empty() || s.size() > 9) {
+        return nullopt;
+    }
+    int value = 0;
+    for (char c : s) {
+        if (c < '0' || c > '9') {
+            return nullopt;
+        }
+        value = value * 10 + (c - '0');
+    }
+    return value;
+}`, String.raw`    string word;
+    int sum = 0;
+    while (cin >> word) {
+        optional<int> r = parseAmount(word);
+        if (r) {
+            cout << "OK " << *r << endl;
+            sum += *r;
+        } else {
+            cout << "BAD " << word << endl;
+        }
+    }
+    cout << "Sum: " << sum << endl;`, INC_OPT19),
+  'cppp19-divide': progProFn(String.raw`optional<double> safeDivide(int a, int b) {
+    if (b == 0) {
+        return nullopt;
+    }
+    return (double)a / b;
+}`, String.raw`    int a, b;
+    cout << fixed << setprecision(2);
+    while (cin >> a >> b) {
+        optional<double> r = safeDivide(a, b);
+        cout << a << " / " << b << " = ";
+        if (r) {
+            cout << *r << endl;
+        } else {
+            cout << "impossible" << endl;
+        }
+    }`, INC_OPT19 + '\n#include <iomanip>'),
+  'cppp19-find': progProFn(String.raw`optional<int> indexOf(const vector<string> &names, const string &name) {
+    for (int i = 0; i < (int)names.size(); i++) {
+        if (names[i] == name) {
+            return i;
+        }
+    }
+    return nullopt;
+}`, String.raw`    int n;
+    cin >> n;
+    vector<string> names(n);
+    for (int i = 0; i < n; i++) {
+        cin >> names[i];
+    }
+    string q;
+    while (cin >> q) {
+        optional<int> r = indexOf(names, q);
+        if (r) {
+            cout << q << " at " << *r << endl;
+        } else {
+            cout << q << " not found" << endl;
+        }
+    }`, INC_OPT19),
+  'cppp19-variant': progProFn(String.raw`variant<int, string> classify(const string &s) {
+    if (s.empty() || s.size() > 9) {
+        return s;
+    }
+    int value = 0;
+    for (char c : s) {
+        if (c < '0' || c > '9') {
+            return s;
+        }
+        value = value * 10 + (c - '0');
+    }
+    return value;
+}`, String.raw`    string word;
+    while (cin >> word) {
+        variant<int, string> v = classify(word);
+        if (holds_alternative<int>(v)) {
+            int n = get<int>(v);
+            cout << "number " << n << " doubled " << n * 2 << endl;
+        } else {
+            string w = get<string>(v);
+            cout << "word " << w << " has " << w.size() << " letters" << endl;
+        }
+    }`, INC_OPT19),
+
+  'cppp20-split': progProFn('', String.raw`    string line, piece;
+    getline(cin, line);
+    istringstream in(line);
+    int n = 0;
+    while (getline(in, piece, ',')) {
+        n++;
+        cout << n << ": " << piece << endl;
+    }
+    cout << "Fields: " << n << endl;`, INC_STM20),
+  'cppp20-lines': progProFn('', String.raw`    string line;
+    int lineNo = 0;
+    while (getline(cin, line)) {
+        lineNo++;
+        istringstream in(line);
+        int x, sum = 0, count = 0;
+        while (in >> x) {
+            sum += x;
+            count++;
+        }
+        cout << "Line " << lineNo << ": " << sum << " (" << count << " numbers)" << endl;
+    }`, INC_STM20),
+  'cppp20-table': progProFn('', String.raw`    int n, total = 0;
+    cin >> n;
+    for (int i = 0; i < n; i++) {
+        string name;
+        int price;
+        cin >> name >> price;
+        cout << left << setw(10) << name << right << setw(8) << price << endl;
+        total += price;
+    }
+    cout << string(18, '-') << endl;
+    cout << left << setw(10) << "Total" << right << setw(8) << total << endl;`, INC_STM20),
+  'cppp20-build': progProFn('', String.raw`    int n;
+    cin >> n;
+    ostringstream out;
+    for (int i = 0; i < n; i++) {
+        string name;
+        int amount;
+        cin >> name >> amount;
+        if (i > 0) {
+            out << ", ";
+        }
+        out << name << "=" << amount;
+    }
+    string text = out.str();
+    cout << "Receipt: " << text << endl;
+    cout << "Length: " << text.size() << endl;`, INC_STM20),
 };
