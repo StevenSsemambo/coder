@@ -5,7 +5,10 @@
 //   - sql.js (SQLite on WebAssembly, about 0.7 MB) copied into public/vendor/sqljs
 // Also writes src/generated/pack-info.json so the UI can show real pack sizes.
 import { build } from 'esbuild';
-import { copyFileSync, mkdirSync, readdirSync, statSync, writeFileSync, readFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -493,6 +496,59 @@ await build({
 });
 const phpWorkerSize = statSync(join(root, 'public/workers/php.worker.js')).size;
 
+// ---- C++ Pro compiler (LLVM/Clang built for WebAssembly, package @yowasp/clang) -------------------
+// Stored GZIPPED in public/cppfull (about 27 MB instead of 105 MB). The app downloads these files from Settings into the
+// packs cache; public/workers/cppfull.worker.js unpacks them in memory with DecompressionStream. The version is pinned
+// (keep in sync with VERSION in scripts/fetch-cpp-compiler.mjs and public/cpp-test/test.js). If the files cannot be
+// prepared (no network on the build machine), the build still succeeds and the pack is simply listed as unavailable.
+const CPPFULL_VERSION = '22.0.0-git20542-10';
+const cppDir = join(root, 'public/cppfull');
+const cppFiles = [];
+let cppNote = '';
+try {
+  mkdirSync(cppDir, { recursive: true });
+  const marker = join(cppDir, 'VERSION.txt');
+  const have = existsSync(marker) ? readFileSync(marker, 'utf8').trim() : '';
+  const listFiles = () => readdirSync(cppDir).filter((f) => f.endsWith('.gz')).map((name) => ({ name, size: statSync(join(cppDir, name)).size }));
+  if (have === CPPFULL_VERSION && listFiles().length > 0) {
+    cppFiles.push(...listFiles());
+    cppNote = 'kept';
+  } else {
+    let gen = nm('@yowasp/clang/gen');
+    let tmp = '';
+    try {
+      if (!existsSync(gen)) {
+        tmp = mkdtempSync(join(tmpdir(), 'yowasp-clang-'));
+        execFileSync('npm', ['pack', `@yowasp/clang@${CPPFULL_VERSION}`, '--silent', '--pack-destination', tmp], { stdio: ['ignore', 'ignore', 'inherit'] });
+        const tgz = readdirSync(tmp).find((f) => f.endsWith('.tgz'));
+        if (!tgz) throw new Error('npm pack produced no file');
+        execFileSync('tar', ['-xzf', join(tmp, tgz), '-C', tmp]);
+        gen = join(tmp, 'package', 'gen');
+      }
+      for (const name of readdirSync(gen)) {
+        const gz = gzipSync(readFileSync(join(gen, name)), { level: 9 });
+        writeFileSync(join(cppDir, name + '.gz'), gz);
+        cppFiles.push({ name: name + '.gz', size: gz.length });
+      }
+      writeFileSync(marker, CPPFULL_VERSION + '\n');
+      writeFileSync(join(cppDir, 'NOTICE.txt'), [
+        `This folder contains @yowasp/clang ${CPPFULL_VERSION} (https://yowasp.org/, https://www.npmjs.com/package/@yowasp/clang),`,
+        'LLVM, Clang and LLD built for WebAssembly by the YoWASP project.',
+        'LLVM is licensed under the Apache License 2.0 with LLVM Exceptions (https://llvm.org/LICENSE.txt).',
+        'The files are gzip-compressed copies of the unmodified files from the npm package.',
+        '',
+      ].join('\n'));
+      cppNote = 'built';
+    } finally {
+      if (tmp) rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+} catch (e) {
+  cppFiles.length = 0;
+  cppNote = `unavailable (${e.message})`;
+  console.warn(`C++ Pro compiler could not be prepared: ${e.message}. The pack is listed as unavailable in this build.`);
+}
+
 // ---- Pack info for the UI ---------------------------------------------------
 mkdirSync(join(root, 'src/generated'), { recursive: true });
 const info = {
@@ -506,6 +562,11 @@ const info = {
     files: javaFiles,
     totalBytes: javaFiles.reduce((n, f) => n + f.size, 0),
   },
+  cppfull: {
+    version: CPPFULL_VERSION,
+    files: cppFiles,
+    totalBytes: cppFiles.reduce((n, f) => n + f.size, 0),
+  },
   c: { bundledBytes: cSize },
   sql: { bundledBytes: sqlBytes },
   php: {
@@ -516,4 +577,4 @@ const info = {
   },
 };
 writeFileSync(join(root, 'src/generated/pack-info.json'), JSON.stringify(info, null, 2));
-console.log(`runtimes ready: python ${(info.python.totalBytes / 1048576).toFixed(1)} MB, java ${(info.java.totalBytes / 1048576).toFixed(1)} MB, c ${(cSize / 1024).toFixed(0)} KB, sql ${(sqlBytes / 1024).toFixed(0)} KB, php ${(phpWasmSize / 1048576).toFixed(1)} MB (+ worker ${(phpWorkerSize / 1024).toFixed(0)} KB)`);
+console.log(`runtimes ready: python ${(info.python.totalBytes / 1048576).toFixed(1)} MB, java ${(info.java.totalBytes / 1048576).toFixed(1)} MB, c ${(cSize / 1024).toFixed(0)} KB, sql ${(sqlBytes / 1024).toFixed(0)} KB, php ${(phpWasmSize / 1048576).toFixed(1)} MB (+ worker ${(phpWorkerSize / 1024).toFixed(0)} KB), c++ pro ${(info.cppfull.totalBytes / 1048576).toFixed(1)} MB (${cppNote})`);

@@ -1,7 +1,6 @@
 // C++ Pro: real C++ (a real compiler running offline), from strings and vectors to classes, templates and the standard
 // library. The roadmap, the limits and the way it is tested are in docs/CPP-PRO-TRACK.md.
-// The course is written and tested, but it is not offered in the app until the compiler pack is wired in
-// (see `pendingCourses` in src/content/index.js).
+// It runs on the optional "C++ Pro compiler" download (Settings), see public/workers/cppfull.worker.js.
 import { stringsLesson } from './cpp-pro/strings.js';
 import { vectorsLesson } from './cpp-pro/vectors.js';
 import { algorithmsLesson } from './cpp-pro/algorithms.js';

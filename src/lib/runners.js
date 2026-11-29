@@ -4,11 +4,14 @@ import { prepareSource } from './csource.js';
 import { javaRunInfo } from './javasource.js';
 import { runConsoleJs } from './webrun.js';
 
-const WORKER_FILES = { python: 'py.worker.js', c: 'c.worker.js', cpp: 'c.worker.js', sql: 'sql.worker.js', php: 'php.worker.js', java: 'java.worker.js', cx: 'cx.worker.js' };
+const WORKER_FILES = { python: 'py.worker.js', c: 'c.worker.js', cpp: 'c.worker.js', sql: 'sql.worker.js', php: 'php.worker.js', java: 'java.worker.js', cx: 'cx.worker.js', cppfull: 'cppfull.worker.js' };
 export const DEFAULT_TIMEOUT_MS = 8000;
 // Java builds the program (javac, then TeaVM) before it runs it. That takes seconds on a phone, so the build gets its
 // own, long allowance; the program itself then gets the usual short one (the worker says when the build is over).
 const JAVA_BUILD_LIMIT_MS = 90000;
+// C++ Pro compiles with Clang in WebAssembly (about 3 s on a laptop, much longer on a small phone), then the program runs.
+const CPPFULL_BUILD_LIMIT_MS = 120000;
+const BUILDS = (language) => language === 'java' || language === 'cppfull';
 
 const listeners = new Set();
 /** Subscribe to runtime status: { language, state: 'idle'|'loading'|'ready'|'running'|'failed', detail } */
@@ -81,7 +84,7 @@ class LanguageRunner {
       return { stdout: '', stderr: '', error: init.message || 'The runtime could not start.', timedOut: false, initFailed: true, truncated: false, ms: 0 };
     }
     const id = this.nextId++;
-    emit(this.language, 'running', this.language === 'java' ? 'building' : undefined);
+    emit(this.language, 'running', BUILDS(this.language) ? 'building' : undefined);
     return new Promise((resolve) => {
       let stdout = '';
       let stderr = '';
@@ -102,7 +105,7 @@ class LanguageRunner {
           finish({ error: 'Time limit exceeded.', timedOut: true });
         }, ms);
       };
-      arm(this.language === 'java' ? JAVA_BUILD_LIMIT_MS : timeoutMs + (this.language === 'c' || this.language === 'cpp' ? 1500 : 0));
+      arm(this.language === 'java' ? JAVA_BUILD_LIMIT_MS : this.language === 'cppfull' ? CPPFULL_BUILD_LIMIT_MS : timeoutMs + (this.language === 'c' || this.language === 'cpp' ? 1500 : 0));
       this.pending = {
         id,
         handle: (m) => {
@@ -112,7 +115,7 @@ class LanguageRunner {
           } else if (m.type === 'truncated') {
             truncated = true;
           } else if (m.type === 'phase') {
-            // Java: the build is over and the program is running now, so the short limit starts here.
+            // Java and C++ Pro: the build is over and the program is running now, so the short limit starts here.
             emit(this.language, 'running', 'run');
             arm(timeoutMs);
           } else if (m.type === 'result') {
@@ -125,7 +128,7 @@ class LanguageRunner {
   }
 }
 
-const runners = { python: new LanguageRunner('python'), c: new LanguageRunner('c'), cpp: new LanguageRunner('cpp'), sql: new LanguageRunner('sql'), php: new LanguageRunner('php'), java: new LanguageRunner('java'), cx: new LanguageRunner('cx') };
+const runners = { python: new LanguageRunner('python'), c: new LanguageRunner('c'), cpp: new LanguageRunner('cpp'), sql: new LanguageRunner('sql'), php: new LanguageRunner('php'), java: new LanguageRunner('java'), cx: new LanguageRunner('cx'), cppfull: new LanguageRunner('cppfull') };
 
 /** Start loading a runtime early (for example while the student reads the lesson). */
 export function warmUp(language) {

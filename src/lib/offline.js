@@ -2,7 +2,7 @@
 import { PACKS, packStatus, cacheSupported } from './packs.js';
 
 /** Which downloadable pack a language needs, or null when it is built in (C, C++, SQL and the Web track need none). */
-export const packIdFor = (language) => ({ python: 'python', php: 'php', java: 'java' }[language] || null);
+export const packIdFor = (language) => ({ python: 'python', php: 'php', java: 'java', cppfull: 'cppfull' }[language] || null);
 
 export const BUILT_IN = [
   { name: 'C and C++ (basics)', note: 'built in' },

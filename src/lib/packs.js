@@ -19,6 +19,13 @@ export const PACKS = {
     bytes: info.php.totalBytes,
     dir: 'php',
   },
+  cppfull: {
+    id: 'cppfull',
+    name: 'C++ Pro compiler',
+    dir: 'cppfull',
+    files: info.cppfull.files,
+    bytes: info.cppfull.totalBytes,
+  },
   java: {
     id: 'java',
     name: 'Java runtime',

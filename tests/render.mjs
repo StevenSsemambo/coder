@@ -308,9 +308,9 @@ try {
   B('the file name has the date', /^saymacoder-backup-\d{4}-\d{2}-\d{2}\.json$/.test(backup.backupFileName(new Date(2026, 10, 21))));
 
   // 6) offline and install rules
-  B('python, php and java need a download; the rest need none', offline.packIdFor('python') === 'python' && offline.packIdFor('php') === 'php' && offline.packIdFor('java') === 'java' && !offline.packIdFor('c') && !offline.packIdFor('sql') && !offline.packIdFor('web'));
+  B('python, php, java and C++ Pro need a download; the rest need none', offline.packIdFor('cppfull') === 'cppfull' && offline.packIdFor('python') === 'python' && offline.packIdFor('php') === 'php' && offline.packIdFor('java') === 'java' && !offline.packIdFor('c') && !offline.packIdFor('sql') && !offline.packIdFor('web'));
   const rep = await offline.offlineReport({ shellReady: true });
-  B('the offline report lists every pack and never throws', rep.packs.length === 3 && typeof rep.allReady === 'boolean');
+  B('the offline report lists every pack and never throws', rep.packs.length === 4 && typeof rep.allReady === 'boolean');
   B('nothing missing for a built-in language', (await offline.missingPack('sql')) === null);
   B('with nothing to install, no install card is shown', install.installState() === 'none' && offlineUi.installCard() === null);
   const card = await offlineUi.offlineCheckCard();

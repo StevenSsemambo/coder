@@ -34,7 +34,7 @@ It is built by several Claude accounts, one track each. **Contributors: read `do
 | **Kato**, the friendly guide robot, and a **game layer**: stars, XP, levels, 19 badges, a daily goal, a celebration with sound and vibration (switchable in Settings) | Working |
 | **Show a solution** after the hints, so nobody is ever stuck | Working |
 | **First-run welcome and a visual path per course**: "What do you want to build?", a recommended first lesson, a path with "you are here", a colour, emoji and tagline for every course | Working |
-| **Offline check, download banner and install card**: Settings shows what is ready for offline use; a lesson that needs Python, PHP or Java offers the download on its first screen | Working |
+| **Offline check, download banner and install card**: Settings shows what is ready for offline use; a lesson that needs Python, PHP, Java or C++ Pro offers the download on its first screen | Working |
 | **Backup and restore** of progress as a file (it merges, so restoring never erases work already on the phone) | Working |
 | Rich lessons: real-life stories, analogies, runnable examples, predict-the-output, fill-the-gaps, put-in-order, find-the-bug, mistake museum, recap cards | Working |
 

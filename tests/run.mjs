@@ -471,6 +471,30 @@ section('Error translator (real messages from the runtimes)');
   check('python rules do not fire for PHP', translateError('ZeroDivisionError: division by zero', { language: 'php', lang: 'en' }) === null);
   const hdr = translateError('1:13 variable sqrt does not exist', { language: 'c', lang: 'en' });
   check('missing header names the right file', hdr?.title.includes('<math.h>'), hdr?.title);
+
+  // C++ Pro: real Clang messages (written out, so this runs without the 100 MB compiler) and the worker's own stop messages.
+  const clangCases = [
+    ["main.cpp:5:3: error: use of undeclared identifier 'cout'", 'cppfull-undeclared-std', 5],
+    ["main.cpp:5:9: error: use of undeclared identifier 'total'", 'cppfull-undeclared', 5],
+    ["main.cpp:6:20: error: expected ';' at end of declaration", 'cppfull-semicolon', 6],
+    ["main.cpp:9:7: error: 'balance' is a private member of 'Account'", 'cppfull-private', 9],
+    ["main.cpp:9:7: error: no member named 'size2' in 'std::vector<int>'", 'cppfull-no-member', 9],
+    ["main.cpp:4:5: error: cannot assign to variable 'x' with const-qualified type 'const int'", 'cppfull-const', 4],
+    ["main.cpp:8:5: error: no matching function for call to 'area'", 'cppfull-no-match', 8],
+    ["main.cpp:3:9: error: cannot initialize a variable of type 'int' with an lvalue of type 'std::string'", 'cppfull-convert', 3],
+    ['The program stopped itself (an abort, for example at())', 'cppfull-abort', null],
+    ['The program used too much stack (a function that calls itself)', 'cppfull-stack', null],
+    ['main.cpp:3:1: error: something unusual', 'cppfull-generic', 3],
+    ['Time limit exceeded.', 'timeout', null],
+  ];
+  for (const [raw, id, line] of clangCases) {
+    const en = translateError(raw, { language: 'cppfull', lang: 'en' });
+    check(`cppfull ${id}: rule`, en?.id === id, `got ${en?.id ?? 'no match'} for ${raw}`);
+    check(`cppfull ${id}: has title, cause and fix`, !!(en?.title && en?.why && en?.fix));
+    const sw = translateError(raw, { language: 'cppfull', lang: 'sw' });
+    check(`cppfull ${id}: Kiswahili available`, sw && sw.lang === 'sw' && sw.title !== en?.title);
+    check(`cppfull ${id}: line number`, (en?.line ?? null) === line, `got ${en?.line}`);
+  }
 }
 
 

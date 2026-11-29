@@ -8,11 +8,11 @@ import { pythonCourse } from './python-course.js';
 import { sqlCourse } from './sql-course.js';
 import { webCourse } from './web-course.js';
 
-export const courses = [cCourse, cxCourse, cppCourse, pythonCourse, javaCourse, webCourse, sqlCourse, phpCourse];
+export const courses = [cCourse, cxCourse, cppCourse, cppProCourse, pythonCourse, javaCourse, webCourse, sqlCourse, phpCourse];
 
 // Courses that are written and fully tested but not offered in the app yet because their runtime is not wired in.
 // The tests check them; the app does not list them. Move one into `courses` when its runtime ships.
-export const pendingCourses = [cppProCourse];
+export const pendingCourses = [];
 export const allCourses = [...courses, ...pendingCourses];
 
 export const getCourse = (id) => allCourses.find((c) => c.id === id); // a pending course can still be opened by its link

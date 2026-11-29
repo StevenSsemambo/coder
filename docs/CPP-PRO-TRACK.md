@@ -10,9 +10,7 @@ LLVM/Clang built for WebAssembly (`@yowasp/clang`, pinned 22.0.0-git20542-10), a
 download like the Python and PHP packs.
 
 **Decision (Kyobe, 2026-11-16): go with the optional pack.** The gate is the real-phone result of the compiler test page
-(`docs/CPP-TRACK.md`, "Phone test"). **The course is written and tested but is NOT offered in the app yet**: it sits in
-`pendingCourses` in `src/content/index.js`, which the tests check and the app does not list. Move it into `courses` when the
-runtime is wired in (see "Wiring the pack into the app").
+(`docs/CPP-TRACK.md`, "Phone test"). **The course is offered in the app** as an optional download (see "How the pack is wired into the app"). The real-phone test is still the open risk.
 
 ## How it is compiled and run (the rules every lesson must respect)
 
@@ -83,21 +81,28 @@ reference solution passes (`npm test`). The runner for language `cppfull` is `te
 - [x] 20. `cppp-streams` `stringstream`, formatting, parsing (`fstream` once the engine has a virtual file system: lesson says honestly it is not available)
 - [x] 21. `cppp-capstone` capstone: a market-ready inventory manager (classes, STL, smart pointers, a text menu)
 
-## Wiring the pack into the app (engine work, follows the Java/PHP pattern)
+## How the pack is wired into the app (done 2026-11-29)
 
-Already done: language id wiring (`editorLanguage`, `editor.js`, label), the `pendingCourses` list, the test back end.
-Still to do once the phone test says the compiler is usable:
+Follows the Java/PHP pattern. The course is **visible** (`courses` in `src/content/index.js`); `pendingCourses` is empty.
 
-1. `scripts/prepare-runtimes.mjs`: stage the gzipped compiler into `public/cppfull/` and record it in the pack info (the
-   `scripts/fetch-cpp-compiler.mjs` used by the test page shows how: `npm pack`, gzip level 9, 27.1 MB).
-2. `public/pack-sw.js`: add `cppfull` to the `pyodide|php|java` pattern. Settings, Download: a "C++ Pro" entry with its size.
-3. `public/workers/cppfull.worker.js`: the compile worker and a runner worker per run, as in `public/cpp-test/`
-   (`compiler-worker.js`, `runner-worker.js`): cached download, unpack with `DecompressionStream`, `runClang`, WASI layer,
-   terminate the runner after the time limit.
-4. `src/lib/runners.js`: a `cppfull` runner (compile step like Java's "building", then run), with a longer first-run limit.
-5. `src/lib/errors.js`: rules for the common Clang messages (missing `;`, undeclared name, no matching function, a missing
-   `#include`, an uninitialized read is not an error, etc.), in English and Kiswahili.
-6. Move `cppProCourse` from `pendingCourses` to `courses`, and add the progress and "offline pack not downloaded yet" states.
+* `scripts/prepare-runtimes.mjs` stages the gzipped compiler (25.9 MB) into `public/cppfull/` (from `node_modules/@yowasp/clang`
+  or `npm pack`, version pinned to `22.0.0-git20542-10`, skipped on later runs) and records it in `src/generated/pack-info.json`.
+  If the build machine cannot fetch it, the pack is listed with no files and the build still succeeds.
+* `src/lib/packs.js` (`cppfull`, "C++ Pro compiler"), `src/lib/offline.js`, Settings (a download row), `public/pack-sw.js` and
+  `vite.config.js` (not precached) treat it like the other packs. The lesson's first screen offers the download when it is missing.
+* `public/workers/cppfull.worker.js` loads Clang (every file fetched as `NAME.gz`, unpacked with `DecompressionStream`), compiles
+  with `-std=c++17 -O0 -fno-exceptions`, then runs the program in a **separate** worker (`cppfull-run.worker.js`, a WASI layer
+  with stdin/stdout/stderr) that is terminated at the time limit, so the compiler stays loaded. Compile limit 120 s (first run on a
+  slow phone), run limit as for the other languages.
+* `src/lib/errors.js`: 11 `cppfull-` rules (undeclared name, std name without its header, missing `;`, no member, private member,
+  const, no matching function, type mismatch, abort, stack overflow, any other Clang error), English and Kiswahili.
+* Verified end to end in headless Chromium against the built site: Settings download (about 3 s on localhost), a good program
+  (about 3 to 5 s), a syntax error (translated, line shown), an infinite loop (stopped, and the next run still works), and **with the
+  network switched off** after the download.
+
+**Still open: the real-phone test** (`<site>/cpp-test/index.html`). It tells us how slow the first compile is on a weak phone and
+whether the browser keeps 27 MB. If a phone fails, the course stays correct, and the Settings row and the first lesson screen say
+how big the download is. Possible follow-ups: show the measured compile time to learners, and a "needs about 40 MB free" note.
 
 ## Lesson style
 

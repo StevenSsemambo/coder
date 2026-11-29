@@ -4,6 +4,7 @@ dist/
 public/pyodide/
 public/java/
 public/php/
+public/cppfull/
 public/workers/php.worker.js
 public/vendor/
 src/generated/

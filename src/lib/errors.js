@@ -24,13 +24,27 @@ function headerFor(name) {
   return null;
 }
 
+const STD_HEADERS = {
+  cout: '#include <iostream>', cin: '#include <iostream>', endl: '#include <iostream>', cerr: '#include <iostream>',
+  string: '#include <string>', getline: '#include <string>', to_string: '#include <string>', stoi: '#include <string>',
+  vector: '#include <vector>', map: '#include <map>', set: '#include <set>', unordered_map: '#include <unordered_map>',
+  stack: '#include <stack>', queue: '#include <queue>', pair: '#include <utility>', move: '#include <utility>',
+  sort: '#include <algorithm>', find: '#include <algorithm>', reverse: '#include <algorithm>', count: '#include <algorithm>',
+  max_element: '#include <algorithm>', min_element: '#include <algorithm>', stable_sort: '#include <algorithm>',
+  accumulate: '#include <numeric>', unique_ptr: '#include <memory>', shared_ptr: '#include <memory>',
+  make_unique: '#include <memory>', make_shared: '#include <memory>', optional: '#include <optional>', nullopt: '#include <optional>',
+  variant: '#include <variant>', holds_alternative: '#include <variant>', istringstream: '#include <sstream>',
+  ostringstream: '#include <sstream>', stringstream: '#include <sstream>', setw: '#include <iomanip>', setprecision: '#include <iomanip>',
+  setfill: '#include <iomanip>', sqrt: '#include <cmath>', pow: '#include <cmath>', function: '#include <functional>',
+};
+
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
 
 const RULES = [
   // ---- both languages ------------------------------------------------------
   {
     id: 'timeout',
-    languages: ['python', 'c', 'cpp', 'cx', 'java', 'web', 'sql', 'php'],
+    languages: ['python', 'c', 'cpp', 'cx', 'cppfull', 'java', 'web', 'sql', 'php'],
     match: /Time limit exceeded/i,
     build: () => ({
       en: {
@@ -1910,6 +1924,196 @@ const RULES = [
       },
     }),
   },
+
+  // ---- C++ Pro (real Clang messages: "main.cpp:12:5: error: ..." and the app's own "The program stopped ..." lines) ----
+  {
+    id: 'cppfull-undeclared-std',
+    languages: ['cppfull'],
+    match: /error: (?:use of undeclared identifier|no member named|unknown type name|no template named) '(\w+)'/,
+    when: (m) => STD_HEADERS[m[1]] !== undefined,
+    build: (m) => ({
+      en: {
+        title: `"${m[1]}" is part of the standard library, but the compiler cannot see it`,
+        why: `${m[1]} lives in ${STD_HEADERS[m[1]]}. The program must include that header, and either write "using namespace std;" or call it as std::${m[1]}.`,
+        fix: `Add ${STD_HEADERS[m[1]]} at the top, and "using namespace std;" under the includes.`,
+      },
+      sw: {
+        title: `"${m[1]}" ni sehemu ya maktaba ya kawaida, lakini kikusanyaji hakioni`,
+        why: `${m[1]} iko ndani ya ${STD_HEADERS[m[1]]}. Programu lazima ijumuishe kichwa hicho, na iandike "using namespace std;" au itumie std::${m[1]}.`,
+        fix: `Weka ${STD_HEADERS[m[1]]} juu ya programu, na "using namespace std;" chini ya #include.`,
+      },
+    }),
+  },
+  {
+    id: 'cppfull-undeclared',
+    languages: ['cppfull'],
+    match: /error: use of undeclared identifier '(\w+)'/,
+    build: (m) => ({
+      en: {
+        title: `"${m[1]}" is not declared`,
+        why: `The program uses "${m[1]}" but the compiler has not seen it created. It may be misspelled (C++ is case-sensitive), declared inside a different block, or used before the line that declares it.`,
+        fix: `Check the spelling and declare it before using it, for example int ${m[1]} = 0;`,
+      },
+      sw: {
+        title: `"${m[1]}" haijatangazwa`,
+        why: `Programu inatumia "${m[1]}" lakini kikusanyaji hakijaiona ikiundwa. Inaweza kuwa imeandikwa vibaya (C++ hutofautisha herufi kubwa na ndogo), imetangazwa ndani ya kizuizi kingine, au inatumika kabla ya mstari unaoitangaza.`,
+        fix: `Angalia tahajia na uitangaze kabla ya kuitumia, kwa mfano int ${m[1]} = 0;`,
+      },
+    }),
+  },
+  {
+    id: 'cppfull-semicolon',
+    languages: ['cppfull'],
+    match: /error: expected ';'/,
+    build: () => ({
+      en: {
+        title: 'A semicolon is missing',
+        why: 'Every statement ends with a semicolon. Clang reports the place where it noticed, which is usually the end of the line **above** the one it points to.',
+        fix: 'Look at the marked line and the one before it, and add the missing ;',
+      },
+      sw: {
+        title: 'Nusu koloni imekosekana',
+        why: 'Kila tamko linaisha kwa nusu koloni. Clang inaonyesha mahali ilipogundua, ambayo kwa kawaida ni mwisho wa mstari **juu** ya ule unaoonyeshwa.',
+        fix: 'Tazama mstari ulioonyeshwa na ule wa juu yake, kisha ongeza ; iliyokosekana',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-no-member',
+    languages: ['cppfull'],
+    match: /error: no member named '(\w+)' in '([^']+)'/,
+    build: (m) => ({
+      en: {
+        title: `"${m[2]}" has no member called "${m[1]}"`,
+        why: `You wrote .${m[1]} or ->${m[1]}, but ${m[2]} has no such member or function. It may be spelled differently, or it may not exist in that type.`,
+        fix: `Look at how ${m[2]} is defined and copy the member's name exactly (spelling and capital letters count).`,
+      },
+      sw: {
+        title: `"${m[2]}" haina mwanachama anayeitwa "${m[1]}"`,
+        why: `Uliandika .${m[1]} au ->${m[1]}, lakini ${m[2]} haina mwanachama au kitendakazi cha jina hilo. Huenda kimeandikwa tofauti, au hakipo kwenye aina hiyo.`,
+        fix: `Tazama jinsi ${m[2]} ilivyofafanuliwa na unakili jina la mwanachama kama lilivyo (tahajia na herufi kubwa vinahesabika).`,
+      },
+    }),
+  },
+  {
+    id: 'cppfull-private',
+    languages: ['cppfull'],
+    match: /error: '(\w+)' is a private member of '(\w+)'/,
+    build: (m) => ({
+      en: {
+        title: `"${m[1]}" is private`,
+        why: `${m[1]} is declared private in ${m[2]}, so only the functions of ${m[2]} may touch it. Code outside the class cannot.`,
+        fix: `Use a public function of ${m[2]} (a getter or another method), or move the member under "public:" if it really should be open.`,
+      },
+      sw: {
+        title: `"${m[1]}" ni ya faragha (private)`,
+        why: `${m[1]} imetangazwa private ndani ya ${m[2]}, kwa hiyo ni vitendakazi vya ${m[2]} tu vinavyoweza kuigusa. Msimbo wa nje ya darasa hauwezi.`,
+        fix: `Tumia kitendakazi public cha ${m[2]} (getter au njia nyingine), au iweke chini ya "public:" ikiwa kweli inapaswa kuwa wazi.`,
+      },
+    }),
+  },
+  {
+    id: 'cppfull-const',
+    languages: ['cppfull'],
+    match: /error: (?:cannot assign to variable '(\w+)' with const-qualified type|cannot assign to non-static data member '(\w+)' with const-qualified type|read-only variable is not assignable|no viable overloaded '=')/,
+    build: (m) => ({
+      en: {
+        title: 'A const value cannot be changed',
+        why: `${m[1] || m[2] ? `"${m[1] || m[2]}" is` : 'This is'} marked const (or is a const reference or member of a const function), so the program promised never to change it.`,
+        fix: 'Remove const from the variable if it must change, or change a copy instead.',
+      },
+      sw: {
+        title: 'Thamani ya const haiwezi kubadilishwa',
+        why: `${m[1] || m[2] ? `"${m[1] || m[2]}" imewekwa` : 'Hii imewekwa'} const (au ni rejeo la const, au mwanachama ndani ya kitendakazi cha const), kwa hiyo programu iliahidi kutoibadilisha kamwe.`,
+        fix: 'Ondoa const kwenye kigeugeu ikiwa ni lazima kibadilike, au badilisha nakala badala yake.',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-no-match',
+    languages: ['cppfull'],
+    match: /error: no (?:matching (?:function|member function|constructor) for call to|viable (?:constructor|conversion|overloaded)) ?'?([\w:<>]*)/,
+    build: (m) => ({
+      en: {
+        title: `No ${m[1] ? `"${m[1]}"` : 'function'} accepts these arguments`,
+        why: 'The call has the wrong number of arguments, or an argument of a type that the function cannot take. The lines after the error list the choices Clang tried.',
+        fix: 'Compare the call with the function definition: how many arguments, in which order, of which types (a const reference needs a value, a non-const reference needs a variable).',
+      },
+      sw: {
+        title: `Hakuna ${m[1] ? `"${m[1]}"` : 'kitendakazi'} kinachokubali hoja hizi`,
+        why: 'Mwito una idadi isiyo sahihi ya hoja, au hoja ya aina ambayo kitendakazi hakiwezi kupokea. Mistari iliyo baada ya kosa inaorodhesha chaguo ambazo Clang ilijaribu.',
+        fix: 'Linganisha mwito na ufafanuzi wa kitendakazi: hoja ngapi, kwa mpangilio gani, za aina gani.',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-convert',
+    languages: ['cppfull'],
+    match: /error: (?:cannot initialize|invalid operands to binary expression|cannot convert|incompatible)[^\n]*/,
+    build: () => ({
+      en: {
+        title: 'The types do not match',
+        why: 'The program mixes types that C++ will not convert for you (for example text and a number, or an optional and the value inside it).',
+        fix: 'Read the full message: it names both types. Convert on purpose (to_string, stoi-like code, or a cast), or change the variable to the right type.',
+      },
+      sw: {
+        title: 'Aina hazilingani',
+        why: 'Programu inachanganya aina ambazo C++ haitazibadilisha yenyewe (kwa mfano maandishi na nambari, au optional na thamani iliyo ndani yake).',
+        fix: 'Soma ujumbe mzima: unataja aina zote mbili. Badilisha kwa makusudi (to_string, au cast), au badilisha kigeugeu kiwe aina sahihi.',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-abort',
+    languages: ['cppfull'],
+    match: /^The program stopped itself/,
+    build: () => ({
+      en: {
+        title: 'The program stopped itself',
+        why: 'Something called abort. The usual cause here is `at()` (or `vector::at`, `string::at`, `optional::value`) with a position or value that does not exist. A normal build would throw an exception; this app has them switched off, so the program just stops.',
+        fix: 'Check the position against size() before calling at(), or test an optional with if (x) before opening it.',
+      },
+      sw: {
+        title: 'Programu ilijisimamisha yenyewe',
+        why: 'Kitu kiliita abort. Sababu ya kawaida hapa ni `at()` (au `vector::at`, `string::at`) yenye nafasi au thamani isiyokuwepo. Programu ya kawaida ingetupa exception; hapa exceptions zimezimwa, kwa hiyo programu inasimama tu.',
+        fix: 'Linganisha nafasi na size() kabla ya kuita at(), au jaribu optional kwa if (x) kabla ya kuifungua.',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-stack',
+    languages: ['cppfull'],
+    match: /^The program used too much stack/,
+    build: () => ({
+      en: {
+        title: 'A function kept calling itself',
+        why: 'The program used up all the stack, nearly always a recursive function with no base case, or a base case that is never reached.',
+        fix: 'Give the recursive function a case that returns without calling itself, and make every call move toward it.',
+      },
+      sw: {
+        title: 'Kitendakazi kiliendelea kujiita',
+        why: 'Programu ilimaliza stack yote, karibu kila mara ni kitendakazi cha kujiita kisicho na hali ya kusimama, au hali ambayo haifikiwi kamwe.',
+        fix: 'Kipe kitendakazi hali inayorudi bila kujiita, na hakikisha kila mwito unaelekea huko.',
+      },
+    }),
+  },
+  {
+    id: 'cppfull-generic',
+    languages: ['cppfull'],
+    match: /main\.cpp:\d+:\d+: (?:fatal )?error: ([^\n]+)/,
+    build: (m) => ({
+      en: {
+        title: 'The compiler found a mistake',
+        why: `Clang says: "${m[1]}".`,
+        fix: 'Look at the marked line and the one above it. Check spelling, semicolons, brackets and the types of your variables. Fix the first error first: later ones are often caused by it.',
+      },
+      sw: {
+        title: 'Kikusanyaji kimeona kosa',
+        why: `Clang inasema: "${m[1]}".`,
+        fix: 'Tazama mstari ulioonyeshwa na ule wa juu yake. Angalia tahajia, nusu koloni, mabano na aina za vigeugeu vyako. Rekebisha kosa la kwanza kwanza: makosa ya baadaye mara nyingi husababishwa nalo.',
+      },
+    }),
+  },
 ];
 
 /** Line number mentioned by the raw error, if any. */
@@ -1931,6 +2135,10 @@ export function extractLine(raw, language) {
   if (language === 'java') {
     const j = raw.match(/\.java:(\d+):/);
     return j ? Number(j[1]) : null;
+  }
+  if (language === 'cppfull') {
+    const c = raw.match(/main\.cpp:(\d+):\d+/);
+    return c ? Number(c[1]) : null;
   }
   if (language === 'cx') {
     const c = raw.match(/\/main\.c:(\d+):\d+ /);

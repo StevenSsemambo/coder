@@ -56,11 +56,11 @@ export async function settingsView() {
     DAILY_GOALS.map((n) => h('option', { value: n, selected: n === game.goal }, n === 1 ? '1 thing a day' : `${n} things a day`)),
   );
 
-  // ---- runtime packs (Python, PHP, Java): each is a separate download so the app stays small
-  const packRows = ['python', 'php', 'java'].map((id) => makePackRow(id));
+  // ---- runtime packs (Python, PHP, Java, C++ Pro): each is a separate download so the app stays small
+  const packRows = ['python', 'php', 'java', 'cppfull'].map((id) => makePackRow(id));
   function makePackRow(id) {
     const pack = PACKS[id];
-    const NAME = { python: 'Python', php: 'PHP', java: 'Java' };
+    const NAME = { python: 'Python', php: 'PHP', java: 'Java', cppfull: 'C++ Pro' };
     const label = `Needed for ${NAME[id]}`;
     const row = h('div', { class: 'card pack' });
     const progress = h('div', { class: 'bar hidden' }, h('span', { style: 'width:0%' }));
@@ -129,7 +129,7 @@ export async function settingsView() {
     offlineSlot,
     install,
     h('h2', { class: 'section-title' }, 'Downloads'),
-    h('p', { class: 'muted' }, `C and SQL are built in. Python, PHP and Java are separate downloads so the app stays small.`),
+    h('p', { class: 'muted' }, `C and SQL are built in. Python, PHP, Java and C++ Pro are separate downloads so the app stays small.`),
     packRows.map((p) => p.row),
     h('h2', { class: 'section-title' }, 'Reading and language'),
     h('label', { class: 'field' }, h('span', null, 'Explain errors in'), langSelect),
