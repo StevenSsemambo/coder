@@ -74,14 +74,14 @@ reference solution passes (`npm test`). The runner for language `cppfull` is `te
 - [x] 13. `cppp-design` composition or inheritance? designing with objects
 - [x] 14. `cppp-shop` project: an object-oriented shop (items, orders, discounts)
 
-**Level 3: Generic and modern C++**
+**Level 3: Generic and modern C++** (complete: 7 lessons, 28 exercises; course total 21 lessons, 80 exercises)
 - [x] 15. `cppp-templates` function and class templates
 - [x] 16. `cppp-containers` `map`, `unordered_map`, `set`, `pair`, `stack`, `queue`
 - [x] 17. `cppp-iterators` iterators and more `<algorithm>`, lambdas in depth
 - [x] 18. `cppp-memory` `new`/`delete`, ownership, RAII, `unique_ptr`, `shared_ptr`
-- [ ] 19. `cppp-optional` handling failure without exceptions: `std::optional`, `std::variant`, return codes
-- [ ] 20. `cppp-streams` `stringstream`, formatting, parsing (and `fstream` once the engine has a virtual file system)
-- [ ] 21. `cppp-capstone` capstone: a market-ready inventory manager (classes, STL, smart pointers, a text menu)
+- [x] 19. `cppp-optional` handling failure without exceptions: `std::optional`, `std::variant`, return codes
+- [x] 20. `cppp-streams` `stringstream`, formatting, parsing (`fstream` once the engine has a virtual file system: lesson says honestly it is not available)
+- [x] 21. `cppp-capstone` capstone: a market-ready inventory manager (classes, STL, smart pointers, a text menu)
 
 ## Wiring the pack into the app (engine work, follows the Java/PHP pattern)
 
