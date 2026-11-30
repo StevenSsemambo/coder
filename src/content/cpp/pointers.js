@@ -113,7 +113,7 @@ int main() {
 `,
         output: 'a = 8, b = 3',
       },
-      { t: 'tip', text: 'Real C++ has two tidier tools for this job: **references** (`int &total`) and a ready-made `swap`. You will meet them in Part B. The practice runner in this app cannot run them yet, which is why we write `exchange` ourselves. Pointers are still worth knowing well: they are everywhere in real C++ code.' },
+      { t: 'tip', text: 'Real C++ has two tidier tools for this job: **references** (`int &total`) and a ready-made `swap`. You will meet them in C++ Part 2. The practice runner in this app cannot run them yet, which is why we write `exchange` ourselves. Pointers are still worth knowing well: they are everywhere in real C++ code.' },
       { t: 'h', text: 'Getting more than one answer out of a function' },
       { t: 'p', text: 'A function can `return` only **one** value. Pointers give it extra “outlets”: the caller passes the addresses of its own variables, and the function fills them in. Here one function finds the smallest **and** the biggest value of an array.' },
       {
@@ -333,7 +333,7 @@ int main() {
       },
       { t: 'quiz', question: 'What does `&x` give you?', options: ['The address of x', 'The value of x', 'A copy of x', 'The size of x'], answer: 0, explain: '`&` is the “address of” operator. `&x` is the place in memory where `x` lives, the number on the note.' },
       { t: 'quiz', question: 'After `int *p = &x;`, what does `*p = 7;` do?', options: ['Changes x to 7', 'Changes p to 7', 'Makes a new variable called 7', 'Prints 7'], answer: 0, explain: '`*p` means “the variable at the address in p”, which is `x`. So `*p = 7;` is the same as `x = 7;`.' },
-      { t: 'tip', text: '**You have finished Part A of C++ from Zero.** You can write complete programs with input and output, decisions, loops, functions, recursion, arrays, tables, text and pointers. These are the foundations that everything else in C++ is built on. Part B (strings, vectors, references, classes, templates and the standard library) needs a real C++ compiler, which this app does not have yet.' },
+      { t: 'tip', text: '**You have finished C++, Part 1.** You can write complete programs with input and output, decisions, loops, functions, recursion, arrays, tables, text and pointers. These are the foundations that everything else in C++ is built on. **Next: C++, Part 2** (strings, vectors, references, classes, templates and the standard library). It uses a full C++ compiler, so it needs a one-time download of about 26 MB (Wi-Fi is best), and a few things behave exactly like real C++. Do Part 1 first: Part 2 assumes you can write a loop, a function and use arrays.' },
       {
         t: 'recap',
         items: [

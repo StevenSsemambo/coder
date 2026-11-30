@@ -15,7 +15,7 @@ export const algorithmsLesson = {
     {
       t: 'story',
       title: 'Which day was the best, in one line?',
-      text: 'On Sunday evening Mama Rose wants the week’s takings in order, the best day, the worst day, and whether she ever earned exactly 15,000. In Part A you wrote a **bubble sort** by hand, and a search loop by hand. Real C++ ships all of these jobs, already written, tested and fast, in the **algorithm library**: `#include <algorithm>`.\n\nProfessional C++ programmers do not rewrite a sort every time. They call `sort`. Your job is to know **what tools exist** and how to hand them your data.',
+      text: 'On Sunday evening Mama Rose wants the week’s takings in order, the best day, the worst day, and whether she ever earned exactly 15,000. In C++ Part 1 you wrote a **bubble sort** by hand, and a search loop by hand. Real C++ ships all of these jobs, already written, tested and fast, in the **algorithm library**: `#include <algorithm>`.\n\nProfessional C++ programmers do not rewrite a sort every time. They call `sort`. Your job is to know **what tools exist** and how to hand them your data.',
     },
     { t: 'p', text: 'Every algorithm needs to know **where your data starts and where it stops**. You tell it with two markers called **iterators**: `v.begin()` is the start of the vector, and `v.end()` is the spot **just after the last value**. “Sort everything between these two markers” is written `sort(v.begin(), v.end())`.' },
     {
@@ -152,7 +152,7 @@ int main() {
       output: 'Best: 15000 on day 3\nWorst: 8500\nTotal: 55500',
     },
     { t: 'h', text: 'Fast searching in sorted data' },
-    { t: 'p', text: 'In Part A you met **binary search**: in sorted data you can halve the search each time. The library does it for you: `binary_search(begin, end, x)` answers true or false. It **only works on sorted data**, so sort first.' },
+    { t: 'p', text: 'In C++ Part 1 you met **binary search**: in sorted data you can halve the search each time. The library does it for you: `binary_search(begin, end, x)` answers true or false. It **only works on sorted data**, so sort first.' },
     {
       t: 'try',
       code: String.raw`#include <iostream>

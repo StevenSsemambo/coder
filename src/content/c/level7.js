@@ -834,6 +834,10 @@ int main() {
       },
       { t: 'quiz', question: 'In the stock program, why is the item number checked **before** the stock is changed?', options: ['So that a bad number cannot damage the arrays', 'Because C requires it', 'To make the program faster', 'So the menu can quit'], answer: 0, explain: 'Using an out-of-range number would read or change memory that is not part of the array. Validating first protects the data.' },
       {
+        t: 'tip',
+        text: '**You have finished C, Part 1.** You can write complete programs with decisions, loops, functions, arrays and text. **Next: C, Part 2**: your own data types (`struct`), memory you control (`malloc`), linked lists and saving data to files. Part 2 uses a full C compiler, so a few things behave exactly like real C (for example, a function can no longer peek at the variables of the function that called it). Do Part 1 first: Part 2 assumes you are comfortable with loops, functions and arrays.',
+      },
+      {
         t: 'recap',
         items: ['Parallel arrays: box `i` of each array describes the same item.', 'Use a named constant (`#define ITEMS 4`) for the size.', 'People count from 1, arrays from 0: use `code - 1`.', 'Validate first (`code` in range, enough stock), change after.', 'A menu is a `do while` loop with an `if` chain; the loop ends when the user chooses 0.'],
         memory: 'Check the door, then open it.',

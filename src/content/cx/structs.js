@@ -30,6 +30,10 @@ export const structLessons = [
         title: 'Rose’s index cards',
         text: 'Mama Rose keeps a card for every item in her duuka. Each card has the same three lines: the **name**, the **price** and how many are **in stock**. She never writes the price of sugar on one card and the stock of sugar on another. One item, one card, everything together.\n\nSo far your C programs kept such facts in separate arrays: one for names, one for prices, one for stock. They had to be kept in step by hand, and one slip put the price of tea on the soap. C lets you make a **card** of your own: it is called a **struct** (short for structure).',
       },
+      {
+        t: 'tip',
+        text: '**Before you start:** this is **C, Part 2**. You should already be able to write a loop, a function and use an array and text (Part 1). If any of those feels shaky, go back to C, Part 1 first. Everything here also runs on a full C compiler, so what you learn is exactly real C.',
+      },
       { t: 'h', text: 'Defining a struct' },
       { t: 'p', text: 'A struct definition describes what is on the card. It does **not** make a card yet: it makes a new **type**, like `int` but made by you. Write it above `main`, ending with a semicolon after the closing bracket.' },
       {

@@ -15,7 +15,7 @@ import { level7Lessons } from './c/level7.js';
 export const cCourse = {
   id: 'c-structured',
   language: 'c',
-  title: 'Structured Programming in C',
-  subtitle: 'Draft pack for the Structured Programming module',
+  title: 'C, Part 1: The Basics',
+  subtitle: 'Variables, decisions, loops, functions, arrays and strings. Start here.',
   lessons: [...level1, ...level2, ...loopLessons, ...functionLessons, ...arrayLessons, ...stringLessons, ...pointerLessons, ...proLessons, ...level7Lessons],
 };

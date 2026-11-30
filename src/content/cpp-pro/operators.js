@@ -348,7 +348,7 @@ public:
         { input: '3 5 2 3', expected: 'Sum: 19/15\nProduct: 2/5', hidden: true },
       ],
       hints: [
-        'Write a helper `int gcd(int a, int b)` (the recursive one from Part A works). The constructor divides both numbers by `gcd(num, den)`.',
+        'Write a helper `int gcd(int a, int b)` (the recursive one from C++ Part 1 works). The constructor divides both numbers by `gcd(num, den)`.',
         'The sum of a/b and c/d is `(a*d + c*b) / (b*d)`. The product is `(a*c) / (b*d)`. Return a new `Fraction`, which reduces itself in the constructor.',
         'Print with a free function `operator<<(ostream &out, const Fraction &f)` that writes `numerator()`, a slash, and `denominator()`.',
       ],

@@ -7,7 +7,7 @@ import { fileLessons } from './cx/files.js';
 export const cxCourse = {
   id: 'c-advanced',
   language: 'cx',
-  title: 'C Part 2: Structures, Memory and Files',
-  subtitle: 'Your own data types, memory you control, and saving data to files',
+  title: 'C, Part 2: Structures, Memory and Files',
+  subtitle: 'Do Part 1 first. Your own data types, memory you control, and saving data to files.',
   lessons: [...structLessons, ...memoryLessons, ...fileLessons],
 };

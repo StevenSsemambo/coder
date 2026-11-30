@@ -13,7 +13,7 @@ import { pointerLessons } from './cpp/pointers.js';
 export const cppCourse = {
   id: 'cpp-start',
   language: 'cpp',
-  title: 'C++ from Zero',
-  subtitle: 'Part A: the basics, run on the built-in interpreter',
+  title: 'C++, Part 1: The Basics',
+  subtitle: 'Start here. Input and output, decisions, loops, functions, arrays, text and pointers.',
   lessons: [...level1, ...level2, ...switchLessons, ...loopLessons, ...projectLessons, ...functionLessons, ...momoLessons, ...arrayLessons, ...textLessons, ...pointerLessons],
 };

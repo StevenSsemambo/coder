@@ -75,6 +75,7 @@ Add a row when you need something from the app shell. The product owner answers 
 
 | Date | Track | Request (what you need, and which lesson shows it) | Answer |
 |---|---|---|---|
+| 2026-11-30 | Claude, C++ and C | **Group the course cards by language.** C and C++ each have two courses (`c-structured` + `c-advanced`, `cpp-start` + `cpp-pro`) on different engines, and four separate cards confuse learners. Content side is done: titles are now "C, Part 1: The Basics", "C, Part 2: ...", "C++, Part 1: The Basics", "C++, Part 2: ...", each Part 2 says "Do Part 1 first", and the last lesson of each Part 1 points to Part 2. **Request:** on the Learn screen show **one tile per language** (C, C++) listing its parts in order, with Part 2's download size on the tile; at the end of Part 1 a "Next: Part 2" button. Suggested optional course fields: `series: 'c'`, `part: 1` or `2` (existing courses need no change to keep working until the field is read) | |
 
 ## Shared files (be careful)
 

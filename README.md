@@ -23,7 +23,7 @@ It is built by several Claude accounts, one track each. **Contributors: read `do
 | **Python**: 57 lessons in 9 levels, 125 exercises. Roadmap in `docs/PY-TRACK.md` | Complete |
 | **C**: 32 lessons, 98 exercises, from `printf` to pointers, bits, macros, algorithms, sorting and a stock-system capstone. Roadmap in `docs/C-TRACK.md` | Written |
 | **C Part 2** (`c-advanced`, a full C engine): 14 lessons, 42 exercises: structs, `enum`, `union`, `malloc`/`free`/`realloc`, linked lists, text and binary files, and a stock-system capstone. Roadmap and limits in `docs/CX-TRACK.md` | Written |
-| **C++**: 18 lessons, 54 exercises, from `cout` to pointers (Part A, what C++ shares with C plus streams). Strings, vectors, references, classes and templates (Part B) wait for a real C++ compiler. Roadmap in `docs/CPP-TRACK.md` | Part A written |
+| **C++**: 18 lessons, 54 exercises, from `cout` to pointers (**C++, Part 1: The Basics**, what C++ shares with C plus streams). Roadmap in `docs/CPP-TRACK.md` | Written |
 | **SQL** (SQLite): 33 lessons, 99 exercises, one shop database throughout. Roadmap in `docs/SQL-TRACK.md` | Complete |
 | **Java** (real `javac`): 23 lessons, 94 exercises so far. Roadmap in `docs/JAVA-TRACK.md` | In progress |
 | **PHP** (PHP 8.3 on WebAssembly): 33 lessons, 107 exercises. Roadmap in `docs/PHP-TRACK.md` | Complete |

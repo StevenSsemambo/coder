@@ -23,7 +23,7 @@ export const textLessons = [
         title: 'Names on the receipt',
         text: 'Every receipt at the stand has the customer’s **name** at the top. “Amina”, “Mama Rose”, “Kato”. A name is just a **row of letters**, and you already know how to hold a row of things in one name: an array. So text in C++ can be an **array of `char`**.\n\nThis lesson shows how that works, and how to read it, measure it, compare it and change it.',
       },
-      { t: 'tip', text: 'Honest note: this old style of text (`char` arrays) comes from the C language and is still everywhere in real code, so every C++ programmer must understand it. Modern C++ also has a much friendlier type called `std::string`, which you will meet in Part B of this course. The practice runner inside this app cannot run `std::string` yet, so here we learn the `char` array way.' },
+      { t: 'tip', text: 'Honest note: this old style of text (`char` arrays) comes from the C language and is still everywhere in real code, so every C++ programmer must understand it. Modern C++ also has a much friendlier type called `std::string`, which you will meet in C++, Part 2. The practice runner inside this app cannot run `std::string` yet, so here we learn the `char` array way.' },
       { t: 'p', text: 'You can start a `char` array from text in double quotes. The `[]` with nothing inside lets the computer count the letters for you.' },
       {
         t: 'try',

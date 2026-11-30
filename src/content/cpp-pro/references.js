@@ -65,7 +65,7 @@ int main() {
       explain: '`r` is a second name for `a`. The line `r = b;` does **not** make `r` name `b` (a reference can never be changed). It copies the value of `b` into the box that `r` names, which is `a`, so `a` becomes 2. Then `r = 10;` makes `a` equal to 10. The variable `b` was never touched. So it prints 10 2.',
     },
     { t: 'h', text: 'Passing by reference' },
-    { t: 'p', text: 'In lesson 11 of Part A a function got a **copy** of its argument and could not change yours. If a parameter is a **reference**, the function works on the **real variable**. No `&` is needed in the call, and no `*` inside the function. It reads just like normal code.' },
+    { t: 'p', text: 'In lesson 11 of C++ Part 1 a function got a **copy** of its argument and could not change yours. If a parameter is a **reference**, the function works on the **real variable**. No `&` is needed in the call, and no `*` inside the function. It reads just like normal code.' },
     {
       t: 'try',
       code: String.raw`#include <iostream>
@@ -208,7 +208,7 @@ int main() {
       t: 'list',
       items: [
         'A **reference** is a name for a variable: it must be set at creation, never changes, never empty, and used like a normal variable. It is the **first choice** in modern C++.',
-        'A **pointer** (Part A, lesson 18) holds an address: it can be empty, can be changed to point elsewhere, and needs `*` to use. You need it for things references cannot do, such as memory you create yourself (lesson 18 of this course).',
+        'A **pointer** (C++ Part 1, lesson 18) holds an address: it can be empty, can be changed to point elsewhere, and needs `*` to use. You need it for things references cannot do, such as memory you create yourself (lesson 18 of this course).',
       ],
     },
     {

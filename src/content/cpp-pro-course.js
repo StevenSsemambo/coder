@@ -26,7 +26,7 @@ import { capstoneLesson } from './cpp-pro/capstone.js';
 export const cppProCourse = {
   id: 'cpp-pro',
   language: 'cppfull',
-  title: 'C++ Pro: Real C++',
-  subtitle: 'Strings, vectors, classes, templates and the standard library, with a real compiler',
+  title: 'C++, Part 2: Classes and the Standard Library',
+  subtitle: 'Do Part 1 first. Strings, vectors, classes, templates and the standard library. Needs a one-time download.',
   lessons: [stringsLesson, vectorsLesson, algorithmsLesson, referencesLesson, structsLesson, ledgerLesson, classesLesson, constructorsLesson, encapsulationLesson, operatorsLesson, inheritanceLesson, polymorphismLesson, designLesson, shopLesson, templatesLesson, containersLesson, iteratorsLesson, memoryLesson, optionalLesson, streamsLesson, capstoneLesson],
 };

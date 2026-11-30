@@ -21,7 +21,7 @@ export const PACKS = {
   },
   cppfull: {
     id: 'cppfull',
-    name: 'C++ Pro compiler',
+    name: 'C++ Part 2 compiler',
     dir: 'cppfull',
     files: info.cppfull.files,
     bytes: info.cppfull.totalBytes,

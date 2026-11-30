@@ -14,8 +14,9 @@ export const stringsLesson = {
     {
       t: 'story',
       title: 'A name that does not fit',
-      text: 'In Part A, Mama Rose’s receipts stored every customer’s name in a row of `char` boxes. She had to decide **in advance** how many boxes a name needs. Then one day a customer called Nakato Namukasa Josephine Mbabazi arrived, and the name did not fit. The program had no room, and it either cut the name short or broke.\n\nReal C++ has a type made for text: **`std::string`**. A `string` is like an **elastic bag**: it grows to hold whatever you put in, and shrinks when you take something out. It also knows its own length, and it can be joined, compared and searched with ordinary-looking code.',
+      text: 'In C++ Part 1, Mama Rose’s receipts stored every customer’s name in a row of `char` boxes. She had to decide **in advance** how many boxes a name needs. Then one day a customer called Nakato Namukasa Josephine Mbabazi arrived, and the name did not fit. The program had no room, and it either cut the name short or broke.\n\nReal C++ has a type made for text: **`std::string`**. A `string` is like an **elastic bag**: it grows to hold whatever you put in, and shrinks when you take something out. It also knows its own length, and it can be joined, compared and searched with ordinary-looking code.',
     },
+    { t: 'tip', text: '**Before you start:** this is **C++, Part 2**. You should already be able to write a loop, a function and use an array (C++, Part 1). If not, go back to Part 1 first. This part runs on a full C++ compiler that you download once (about 26 MB). After that it works offline.' },
     { t: 'p', text: 'From this lesson on you are using **real C++**, the same language professionals use, running through a real compiler. You write `#include <string>` to use the `string` type. Press **Run** and look at how two pieces of text are joined with `+`.' },
     {
       t: 'try',
@@ -97,7 +98,7 @@ int main() {
 `,
       output: 'Nakato, Amina',
     },
-    { t: 'p', text: 'There is one trap when you read a **number** and then a **line**. After `cin >> qty` the Enter key you pressed is still waiting in the input, so the next `getline` would read that empty rest of the line. The fix is `cin.ignore();`, which throws away that one leftover character. (In Part A this could not be run, and now it can.)' },
+    { t: 'p', text: 'There is one trap when you read a **number** and then a **line**. After `cin >> qty` the Enter key you pressed is still waiting in the input, so the next `getline` would read that empty rest of the line. The fix is `cin.ignore();`, which throws away that one leftover character. (In C++ Part 1 this could not be run, and now it can.)' },
     {
       t: 'try',
       stdin: '3\nMama Rose',
@@ -118,7 +119,7 @@ int main() {
       output: '3 rolex for Mama Rose',
     },
     { t: 'h', text: 'Looking at the characters' },
-    { t: 'p', text: 'You can walk along a string with an index, or more simply with a **range-for loop**: `for (char c : text)` gives you each character in turn. The `<cctype>` tools you met in Part A (`toupper`, `isalpha`, ...) work on single characters.' },
+    { t: 'p', text: 'You can walk along a string with an index, or more simply with a **range-for loop**: `for (char c : text)` gives you each character in turn. The `<cctype>` tools you met in C++ Part 1 (`toupper`, `isalpha`, ...) work on single characters.' },
     {
       t: 'try',
       code: String.raw`#include <iostream>
@@ -160,7 +161,7 @@ int main() {
 `,
       output: 'Mama Rose',
     },
-    { t: 'tip', text: 'Unlike a `char` array, you can **change a letter in a string** (`name[0] = ...`) even after reading it from the keyboard. That was not possible in the practice runner of Part A.' },
+    { t: 'tip', text: 'Unlike a `char` array, you can **change a letter in a string** (`name[0] = ...`) even after reading it from the keyboard. That was not possible in the practice runner of C++ Part 1.' },
     { t: 'h', text: 'Searching and cutting: find and substr' },
     {
       t: 'list',
