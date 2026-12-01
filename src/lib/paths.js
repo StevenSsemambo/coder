@@ -5,7 +5,7 @@ import { lessonFinished } from './journey.js';
 export const PATHS = [
   { id: 'web-builder', title: 'Web builder', emoji: '🌐', blurb: 'Make websites that look good and remember things.', courseIds: ['web-start', 'php-start', 'sql-start'] },
   { id: 'software-engineer', title: 'Software engineer', emoji: '🧑‍💻', blurb: 'Python first, then databases, then solid object-oriented apps.', courseIds: ['py-start', 'sql-start', 'java-start'] },
-  { id: 'systems-programmer', title: 'Systems programmer', emoji: '⚙️', blurb: 'See how computers really work: C, memory, then C++.', courseIds: ['c-structured', 'c-advanced', 'cpp-start'] },
+  { id: 'systems-programmer', title: 'Systems programmer', emoji: '⚙️', blurb: 'See how computers really work: C, memory, then C++ from basics to classes and the standard library.', courseIds: ['c-structured', 'c-advanced', 'cpp-start', 'cpp-pro'] },
 ];
 
 export const courseFinished = (course, game, progress) => course.lessons.length > 0 && course.lessons.every((l) => lessonFinished(game, progress, course.id, l));
