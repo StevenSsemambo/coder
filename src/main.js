@@ -13,7 +13,8 @@ import { welcomeView } from './ui/views/welcome.js';
 import { reviewView } from './ui/views/review.js';
 import { logoMark } from './ui/logo.js';
 import { hideSplash, splashFailed } from './ui/splash.js';
-import { pathsView, certificateView } from './ui/views/paths.js';
+import { pathsView, certificateView, examView } from './ui/views/paths.js';
+import { projectView } from './ui/views/project.js';
 import { captureInstall } from './lib/install.js';
 import { exerciseView } from './ui/views/exercise.js';
 import { playgroundView } from './ui/views/playground.js';
@@ -69,6 +70,8 @@ async function boot() {
   route('/review', () => reviewView());
   route('/paths', () => pathsView());
   route('/certificate/:kind/:id', (kind, id) => certificateView(kind, id));
+  route('/exam/:path', (p) => examView(p));
+  route('/project/:path/:id', (p, id) => projectView(p, id));
   route('/learn', () => learnView());
   route('/course/:id', (id) => courseView(id));
   route('/lesson/:course/:lesson', (c, l) => stepLessonView(c, l));

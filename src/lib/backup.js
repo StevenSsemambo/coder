@@ -8,7 +8,7 @@ import { kvAll, kvSet } from './storage.js';
 
 export const BACKUP_APP = 'saymacoder';
 export const BACKUP_VERSION = 1;
-const KEYS = ['progress', 'attempts', 'days', 'game', 'last', 'resume', 'profile'];
+const KEYS = ['progress', 'attempts', 'days', 'game', 'last', 'resume', 'profile', 'exams'];
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 /** Everything worth keeping, from storage (drafts are included; null drafts are skipped). */
@@ -37,7 +37,7 @@ export function checkBackup(text) {
   if (!isObj(file) || file.app !== BACKUP_APP || !isObj(file.data)) return { ok: false, why: 'This file is not a SayMaCoder backup.' };
   if (typeof file.version !== 'number' || file.version > BACKUP_VERSION) return { ok: false, why: 'This backup was made by a newer version of the app. Update the app and try again.' };
   const d = file.data;
-  if ((d.progress != null && !isObj(d.progress)) || (d.attempts != null && !Array.isArray(d.attempts)) || (d.days != null && !Array.isArray(d.days)) || (d.game != null && !isObj(d.game))) return { ok: false, why: 'This backup is damaged, so it was not used. Your work on this phone is safe.' };
+  if ((d.progress != null && !isObj(d.progress)) || (d.attempts != null && !Array.isArray(d.attempts)) || (d.days != null && !Array.isArray(d.days)) || (d.game != null && !isObj(d.game)) || (d.exams != null && !isObj(d.exams))) return { ok: false, why: 'This backup is damaged, so it was not used. Your work on this phone is safe.' };
   return { ok: true, data: d, exportedAt: file.exportedAt || 0 };
 }
 
@@ -64,10 +64,24 @@ function mergeProgress(local = {}, incoming = {}) {
   return out;
 }
 
+/** Path-exam scores: per project keep the best score (and the code that earned it), the most attempts, the latest try. */
+function mergeExams(local = {}, incoming = {}) {
+  const out = { ...local };
+  for (const [id, b] of Object.entries(incoming)) {
+    if (!isObj(b)) continue;
+    const a = local[id];
+    if (!a) { out[id] = b; continue; }
+    const better = (b.best || 0) > (a.best || 0) ? b : a;
+    out[id] = { ...a, best: better.best || 0, bestAt: better.bestAt, bestCode: better.bestCode, attempts: Math.max(a.attempts || 0, b.attempts || 0), lastAt: Math.max(a.lastAt || 0, b.lastAt || 0) };
+  }
+  return out;
+}
+
 /** Merge a backup into what is on the phone. Pure: nothing is read or written here (the tests rely on that). */
 export function mergeData(local = {}, incoming = {}) {
   const out = { ...local };
   out.progress = mergeProgress(local.progress, incoming.progress);
+  out.exams = mergeExams(local.exams, incoming.exams);
 
   const seen = new Set();
   out.attempts = [...(local.attempts || []), ...(incoming.attempts || [])]

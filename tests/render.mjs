@@ -294,6 +294,8 @@ try {
   B('the profile on the phone wins, the file fills gaps', m1.profile.welcomed === true && m1.profile.startCourse === 'py-start' && m1.profile.backupAt === 77);
   B('merging twice changes nothing (safe to restore again)', JSON.stringify(backup.mergeData(m1, file)) === JSON.stringify(m1));
   B('merging into an empty phone gives the whole file', backup.mergeData({}, file).progress.b1.passed === true);
+  B('exam scores merge: best score and its code win, attempts and latest try are kept', (() => { const mm = backup.mergeData({ exams: { x: { best: 0.5, attempts: 3, lastAt: 5, bestCode: 'a' } } }, { exams: { x: { best: 0.8, attempts: 2, lastAt: 9, bestCode: 'b' }, y: { best: 1, attempts: 1 } } }); return mm.exams.x.best === 0.8 && mm.exams.x.bestCode === 'b' && mm.exams.x.attempts === 3 && mm.exams.x.lastAt === 9 && mm.exams.y.best === 1; })());
+  B('a damaged exams record is refused', !backup.checkBackup({ app: 'saymacoder', version: 1, data: { exams: [1] } }).ok);
   B('not a backup is refused kindly', !backup.checkBackup('hello').ok && !backup.checkBackup('{"a":1}').ok && backup.checkBackup('hello').why.length > 10);
   B('a newer backup version is refused', !backup.checkBackup({ app: 'saymacoder', version: 99, data: {} }).ok);
   B('a damaged backup is refused', !backup.checkBackup({ app: 'saymacoder', version: 1, data: { progress: [1] } }).ok);
@@ -368,6 +370,32 @@ try {
     const { pathsView, certificateView } = await server.ssrLoadModule('/src/ui/views/paths.js');
     ok('paths screen lists every path', (await pathsView()).node.querySelectorAll('.path-card').length === P.allPathStatus(courses, {}, {}).length);
     ok('certificate screen refuses an unfinished course kindly', (await certificateView('course', cs[0].id)).node.textContent.includes('Finish every lesson'));
+    // Path exams: the Systems programmer certificate needs the exam, the other paths (no exam yet) still do not.
+    const sysP = P.PATHS.find((x) => x.id === 'systems-programmer');
+    const sysCs = sysP.courseIds.map((id) => courses.find((c) => c.id === id));
+    ok('systems path lists C++ Part 2', sysP.courseIds.includes('cpp-pro'));
+    const progSys = Object.assign({}, ...sysCs.map(doneAll));
+    const gSys = { lessons: Object.assign({}, ...sysCs.map((c) => gameAll(c).lessons)), fixed: {}, solutions: {} };
+    const scoresOf = (a, b, c) => ({ 'sp-marks': { best: a, attempts: 1 }, 'sp-queue': { best: b, attempts: 1 }, 'sp-library': { best: c, attempts: 1 } });
+    const tNo = P.certificateTarget('path', 'systems-programmer', courses, progSys, gSys, {});
+    ok('all courses done but no exam: path certificate refused, exam needed', tNo.finished === false && tNo.coursesFinished === true && tNo.examNeeded === true);
+    ok('failing exam (average 60%): still refused', P.certificateTarget('path', 'systems-programmer', courses, progSys, gSys, scoresOf(0.6, 0.6, 0.6)).finished === false);
+    ok('exam passed: path certificate allowed', P.certificateTarget('path', 'systems-programmer', courses, progSys, gSys, scoresOf(0.8, 0.7, 1)).finished === true);
+    ok('exam passed but a course not finished: still refused', P.certificateTarget('path', 'systems-programmer', courses, Object.assign({}, doneAll(sysCs[0])), { lessons: gameAll(sysCs[0]).lessons }, scoresOf(1, 1, 1)).finished === false);
+    ok('a path without an exam only needs its courses', P.certificateTarget('path', webP.id, courses, progAll, gAll, {}).finished === true);
+    ok('stage certificates do not need the exam', P.certificateTarget('course', sysCs[0].id, courses, doneAll(sysCs[0]), gameAll(sysCs[0]), {}).finished === true);
+    const { examView } = await server.ssrLoadModule('/src/ui/views/paths.js');
+    ok('exam screen is locked before the courses are finished', (await examView('systems-programmer')).node.textContent.includes('open when every course'));
+    ok('unknown exam is handled', (await examView('nope')).node.textContent.includes('Exam not found'));
+    ok('paths screen announces the exam on the Systems card', [...(await pathsView()).node.querySelectorAll('.path-card')].some((c) => c.textContent.includes('Path exam')));
+    ok('certificate screen for an unfinished path says what is missing', (await certificateView('path', 'systems-programmer')).node.textContent.includes('Finish every lesson'));
+    const { projectView } = await server.ssrLoadModule('/src/ui/views/project.js');
+    ok('unknown project is handled', projectView('systems-programmer', 'nope').node.textContent.includes('Project not found'));
+    for (const pr of (await server.ssrLoadModule('/src/content/path-exams.js')).EXAMS['systems-programmer'].projects) {
+      const v = projectView('systems-programmer', pr.id);
+      ok(`project screen ${pr.id} renders with its brief and Check button`, v.node.textContent.includes('Check my project') && v.node.textContent.includes(pr.prompt.slice(0, 20).replace(/\*\*/g, '')));
+      v.cleanup?.();
+    }
     console.log('  Release 3: review rules, 19 badges, 7-language playground, colour contrast checked');
     console.log('  Release 4: career paths and certificate rules checked');
   }

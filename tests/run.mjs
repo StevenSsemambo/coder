@@ -15,6 +15,9 @@ import { translateError, extractLine } from '../src/lib/errors.js';
 import { normalizeC, prepareSource } from '../src/lib/csource.js';
 import { dayKey } from '../src/lib/storage.js';
 import { solutions } from './solutions.mjs';
+import { examSolutions } from './solutions-exams.mjs';
+import { EXAMS } from '../src/content/path-exams.js';
+import { PASS_AVERAGE, PASS_EACH, scoreOf, examStatus, examAdvice, recordProject, getExamScores } from '../src/lib/exams.js';
 import { runJava, closeJava, javaStats } from './java-node.mjs';
 import { runRealCpp, prefetchRealCpp, closeRealCpp, collectPrograms, realCppBackend } from './realcpp.mjs';
 import { normalizeJava, javaRunInfo } from '../src/lib/javasource.js';
@@ -175,6 +178,54 @@ for (const ex of all) {
 const everyExerciseId = new Set(allCourses.flatMap((c) => flatExercises(c)).map((e) => e.id));
 for (const id of Object.keys(solutions)) check(`solution ${id} belongs to a real exercise`, everyExerciseId.has(id));
 console.log(`  ${all.length} exercises checked`);
+
+// ---- 1a. path exams: every project is solvable, its starter is not, and the pass rules behave ------------------------
+section('Path exams (reference solution passes every checkpoint, starter does not, pass rules)');
+{
+  // Real C++ projects are compiled in parallel first, like the C++ Pro exercises above.
+  const examPrograms = Object.values(EXAMS).flatMap((e) => e.projects).filter((p) => p.language === 'cppfull').flatMap((p) => [examSolutions[p.id], p.starter]).filter(Boolean);
+  if (examPrograms.length) await prefetchRealCpp(examPrograms);
+  const projectIds = new Set();
+  for (const exam of Object.values(EXAMS)) {
+    check(`exam ${exam.pathId}: has 3 projects`, exam.projects.length === 3);
+    for (const p of exam.projects) {
+      check(`project ${p.id}: unique id, not an exercise id`, !projectIds.has(p.id) && !everyExerciseId.has(p.id));
+      projectIds.add(p.id);
+      check(`project ${p.id}: has a prompt, a starter, 3 hints and at least 5 checkpoints`, !!p.prompt && !!p.starter && p.hints?.length === 3 && p.tests?.length >= 5);
+      check(`project ${p.id}: some checkpoints are hidden and some are visible`, p.tests.some((t) => t.hidden) && p.tests.some((t) => !t.hidden));
+      check(`project ${p.id}: every checkpoint has a name and a different input`, p.tests.every((t) => t.name) && new Set(p.tests.map((t) => t.input)).size === p.tests.length);
+      const sol = examSolutions[p.id];
+      check(`project ${p.id}: has a reference solution`, !!sol);
+      if (!sol) continue;
+      const good = await gradeExercise(p, (input) => runLang(p.language, sol, input));
+      check(`project ${p.id}: solution passes every checkpoint`, good.passed, good.cases.filter((c) => !c.passed).map((c) => `${c.name}: expected ${JSON.stringify(c.expected)} got ${JSON.stringify(c.actual)} ${c.error || ''}`).join(' | '));
+      const bad = await gradeExercise(p, (input) => runLang(p.language, p.starter, input));
+      check(`project ${p.id}: untouched starter passes fewer than half of the checkpoints`, bad.passedCount < p.tests.length / 2, `passed ${bad.passedCount}`);
+    }
+  }
+  for (const id of Object.keys(examSolutions)) check(`exam solution ${id} belongs to a real project`, projectIds.has(id));
+
+  // The pass rules.
+  const exam = { projects: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }] };
+  const st = (a, b, c) => examStatus(exam, { a: { best: a, attempts: 1 }, b: { best: b, attempts: 1 }, c: { best: c, attempts: 1 } });
+  check('pass mark is 70% on average and 50% on each project', PASS_AVERAGE === 0.7 && PASS_EACH === 0.5);
+  check('nothing tried: not passed', !examStatus(exam, {}).passed && examAdvice(examStatus(exam, {})).startsWith('Start'));
+  check('all full marks pass', st(1, 1, 1).passed);
+  check('average exactly 70% passes (0.7, 0.7, 0.7)', st(0.7, 0.7, 0.7).passed);
+  check('average just under 70% does not pass', !st(0.7, 0.7, 0.6).passed);
+  check('a strong average cannot hide a project under 50%', !st(1, 1, 0.4).passed && examAdvice(st(1, 1, 0.4)).includes('C'));
+  check('one empty project fails even with two perfect ones', !st(1, 1, 0).passed);
+  check('50% on every project is not enough (average 50%)', !st(0.5, 0.5, 0.5).passed && examAdvice(st(0.5, 0.5, 0.5)).includes('70%'));
+  check('weakest project is the one to improve', st(0.6, 0.9, 0.8).weakest.id === 'a');
+  check('score is the share of checkpoints passed', scoreOf({ passedCount: 3, total: 6 }) === 0.5 && scoreOf({ passedCount: 0, total: 0 }) === 0 && scoreOf(null) === 0);
+  await recordProject({ projectId: 'zz-test', graded: { passedCount: 4, total: 6 }, code: 'good', now: 1 });
+  await recordProject({ projectId: 'zz-test', graded: { passedCount: 2, total: 6 }, code: 'worse', now: 2 });
+  const saved = (await getExamScores())['zz-test'];
+  check('a worse attempt never lowers the best score or replaces the best code', saved.attempts === 2 && Math.abs(saved.best - 4 / 6) < 1e-9 && saved.bestCode === 'good');
+  await recordProject({ projectId: 'zz-test', graded: { passedCount: 6, total: 6 }, code: 'best', now: 3 });
+  check('a better attempt raises the best score and keeps its code', (await getExamScores())['zz-test'].best === 1 && (await getExamScores())['zz-test'].bestCode === 'best');
+  console.log(`  ${projectIds.size} exam projects checked`);
+}
 
 // ---- 1b. lessons: every example must run and show what the lesson says -------------------
 section('Lessons (every interactive block is run on the real runtime)');

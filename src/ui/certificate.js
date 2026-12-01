@@ -16,7 +16,8 @@ const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 
 export const SIGNER = { name: 'Steven Sema', role: 'Chief Executive Officer', company: 'SayMyTech Developers' };
 
-export function certificateCanvas({ name, title, kind, parts = [], date = new Date(), color = '#0b6b4f' }) {
+/** kind: 'course' (a stage certificate) or 'path'. exam: the path has an exam and the learner passed it. */
+export function certificateCanvas({ name, title, kind, parts = [], date = new Date(), color = '#0b6b4f', exam = false }) {
   const canvas = document.createElement('canvas');
   canvas.width = W * SCALE;
   canvas.height = H * SCALE;
@@ -38,13 +39,13 @@ export function certificateCanvas({ name, title, kind, parts = [], date = new Da
   // Title
   g.fillStyle = INK;
   spaced(g, 'CERTIFICATE', W / 2, 234, `700 66px ${SERIF}`, 10);
-  rule(g, W / 2, 270, 'OF COMPLETION', color);
+  rule(g, W / 2, 270, kind === 'path' ? 'OF COMPLETION' : 'OF ACHIEVEMENT', color);
 
   // Name
   g.textAlign = 'center';
   g.fillStyle = SOFT;
   g.font = `italic 25px ${SERIF}`;
-  g.fillText(kind === 'path' ? 'This career path certificate is proudly presented to' : 'This certificate is proudly presented to', W / 2, 324);
+  g.fillText(kind === 'path' ? 'This career path certificate is proudly presented to' : 'This stage certificate is proudly presented to', W / 2, 324);
   g.fillStyle = color;
   const shownName = fit(g, name || 'A SayMaCoder learner', 880, 78, SERIF, true, true);
   g.fillText(shownName, W / 2, 404);
@@ -53,7 +54,7 @@ export function certificateCanvas({ name, title, kind, parts = [], date = new Da
   // What they finished
   g.fillStyle = SOFT;
   g.font = `italic 25px ${SERIF}`;
-  g.fillText(kind === 'path' ? 'for successfully completing the career path' : 'for successfully completing the course', W / 2, 474);
+  g.fillText(kind === 'path' ? (exam ? 'for completing every course and passing the path exam' : 'for successfully completing the career path') : 'for successfully completing the course', W / 2, 474);
   g.fillStyle = INK;
   g.fillText(fit(g, title, 940, 46, SERIF, true), W / 2, 530);
   g.fillStyle = SOFT;
@@ -91,7 +92,7 @@ export function certificateCanvas({ name, title, kind, parts = [], date = new Da
   // Footer
   g.fillStyle = '#8b8a85';
   g.font = `13px ${SANS}`;
-  g.fillText('Self-study certificate from the SayMaCoder app by SayMyTech Developers. Every exercise was solved by the learner.', W / 2, 779);
+  g.fillText(kind === 'path' ? (exam ? 'Self-study certificate from the SayMaCoder app by SayMyTech Developers. Every course finished and every project marked by the app.' : 'Self-study certificate from the SayMaCoder app by SayMyTech Developers. Every exercise was solved by the learner.') : 'Stage certificate from the SayMaCoder app. The full certificate comes with the career path exam.', W / 2, 779);
   return canvas;
 }
 
