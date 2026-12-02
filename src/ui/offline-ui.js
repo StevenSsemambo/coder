@@ -18,16 +18,24 @@ import { state } from '../state.js';
 export async function packBanner(language, { onReady } = {}) {
   const need = await missingPack(language);
   if (!need) return null;
+  // "Not now" hides the card for a week (it is always still in Settings), then it asks again.
+  const profile = await getProfile();
+  if ((profile.packSnoozed?.[need.id] || 0) > Date.now()) return null;
   const bar = h('div', { class: 'bar hidden' }, h('span', { style: 'width:0%' }));
   const box = h('div', { class: 'card notice pack-banner' });
   const draw = () =>
     replace(
       box,
-      h('strong', null, `${need.name} is not on this phone yet`),
-      h('p', { class: 'muted' }, `Download it once (${formatBytes(need.bytes)}). After that it works with no internet. Best on Wi-Fi.`),
+      h('strong', null, `Save ${need.name.replace(/ runtime$/, '')} for offline use`),
+      h('p', { class: 'muted' }, `It already works while you are online. Save it once (${formatBytes(need.bytes)}, best on Wi-Fi) and it also works with no internet, and uses no mobile data.`),
       bar,
-      h('button', { class: 'btn btn-primary', type: 'button', onclick: start }, `Download ${formatBytes(need.bytes)}`),
+      h('div', { class: 'actions' }, h('button', { class: 'btn btn-primary', type: 'button', onclick: start }, `Save for offline (${formatBytes(need.bytes)})`), h('button', { class: 'btn btn-ghost', type: 'button', onclick: later }, 'Not now')),
     );
+  async function later() {
+    box.remove();
+    const current = await getProfile();
+    await updateProfile({ packSnoozed: { ...(current.packSnoozed || {}), [need.id]: Date.now() + 7 * 24 * 3600 * 1000 } });
+  }
   async function start(e) {
     const btn = e.currentTarget;
     btn.disabled = true;

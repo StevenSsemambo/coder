@@ -408,6 +408,18 @@ try {
         v.cleanup?.();
       }
     }
+    // Offline save card: friendly wording, "Not now" hides it for a week, only for languages that have a pack.
+    globalThis.caches = { open: async () => ({ match: async () => undefined, put: async () => {}, delete: async () => true }) };
+    const { packBanner } = await server.ssrLoadModule('/src/ui/offline-ui.js');
+    const card = await packBanner('python');
+    ok('offline card names the language and says it already works online', !!card && card.textContent.includes('Save Python for offline use') && card.textContent.includes('already works while you are online'));
+    ok('offline card has Save and Not now buttons', [...card.querySelectorAll('button')].map((b) => b.textContent).some((t) => t.startsWith('Save for offline')) && [...card.querySelectorAll('button')].some((b) => b.textContent === 'Not now'));
+    ok('no card for a language that needs no download', (await packBanner('c')) === null && (await packBanner('sql')) === null);
+    [...card.querySelectorAll('button')].find((b) => b.textContent === 'Not now').click();
+    await new Promise((r) => setTimeout(r, 50));
+    ok('after Not now the card stays hidden', (await packBanner('python')) === null);
+    ok('Not now on Python does not hide the Java card', !!(await packBanner('java')));
+    delete globalThis.caches;
     console.log('  Release 3: review rules, 19 badges, 7-language playground, colour contrast checked');
     console.log('  Release 4: career paths and certificate rules checked');
   }
