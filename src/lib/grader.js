@@ -14,7 +14,7 @@ export function normalizeOutput(text) {
 /**
  * Run every test of an exercise.
  * @param exercise  { tests: [{ name?, input?, expected, hidden? }] }
- * @param run       (input: string) => Promise<{ stdout, error, timedOut, initFailed }>
+ * @param run       (input: string, test) => Promise<{ stdout, error, timedOut, initFailed }>
  */
 export async function gradeExercise(exercise, run) {
   const cases = [];
@@ -30,7 +30,7 @@ export async function gradeExercise(exercise, run) {
       continue;
     }
 
-    const res = await run(test.input ?? '');
+    const res = await run(test.input ?? '', test); // the test is a second argument for callers that need it (path-exam SQL sections)
     if (res.initFailed) return { initFailed: true, message: res.error, cases: [], passedCount: 0, total: exercise.tests.length, passed: false };
 
     const actual = normalizeOutput(res.stdout);

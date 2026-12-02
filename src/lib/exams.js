@@ -41,6 +41,26 @@ export function examAdvice(status) {
   return `Your average is ${percent(status.average)}%. You need ${percent(PASS_AVERAGE)}%. Improve ${status.weakest ? status.weakest.title : 'a project'} to get there.`;
 }
 
+/**
+ * A project with several questions in one file (the SQL projects) marks each question on its own: the learner writes the
+ * answer to question 3 under a line that starts with `-- Q3`, and the checkpoint for Q3 runs only that part.
+ * Returns the part of `code` that belongs to `name` (for example 'Q3'): from its marker line to the next marker line.
+ * A missing marker gives an empty string, so the checkpoint fails.
+ */
+export function sectionOf(code, name) {
+  const lines = String(code ?? '').split('\n');
+  const marker = (line) => /^\s*--\s*Q(\d+)\b/i.exec(line);
+  const want = String(name).replace(/^Q/i, '');
+  const start = lines.findIndex((l) => marker(l)?.[1] === want);
+  if (start < 0) return '';
+  let end = lines.length;
+  for (let i = start + 1; i < lines.length; i += 1) if (marker(lines[i])) { end = i; break; }
+  return lines.slice(start, end).join('\n');
+}
+
+/** The code a checkpoint runs: the whole program, or the one question's part when the checkpoint names a section. */
+export const codeFor = (code, test) => (test && test.section ? sectionOf(code, test.section) : code);
+
 /** Saved scores: { [projectId]: { best, attempts, lastAt, bestAt, bestCode } }. */
 export const getExamScores = () => kvGet('exams', {});
 

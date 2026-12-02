@@ -382,7 +382,16 @@ try {
     ok('failing exam (average 60%): still refused', P.certificateTarget('path', 'systems-programmer', courses, progSys, gSys, scoresOf(0.6, 0.6, 0.6)).finished === false);
     ok('exam passed: path certificate allowed', P.certificateTarget('path', 'systems-programmer', courses, progSys, gSys, scoresOf(0.8, 0.7, 1)).finished === true);
     ok('exam passed but a course not finished: still refused', P.certificateTarget('path', 'systems-programmer', courses, Object.assign({}, doneAll(sysCs[0])), { lessons: gameAll(sysCs[0]).lessons }, scoresOf(1, 1, 1)).finished === false);
-    ok('a path without an exam only needs its courses', P.certificateTarget('path', webP.id, courses, progAll, gAll, {}).finished === true);
+    for (const pth of P.PATHS) {
+      const cs = pth.courseIds.map((id) => courses.find((c) => c.id === id));
+      const pr = Object.assign({}, ...cs.map(doneAll));
+      const gm = { lessons: Object.assign({}, ...cs.map((c) => gameAll(c).lessons)), fixed: {}, solutions: {} };
+      const ex = (await server.ssrLoadModule('/src/content/path-exams.js')).EXAMS[pth.id];
+      ok(`path ${pth.id} has an exam with 3 projects`, ex && ex.projects.length === 3);
+      const full = Object.fromEntries(ex.projects.map((q) => [q.id, { best: 1, attempts: 1 }]));
+      ok(`path ${pth.id}: courses done without the exam is refused`, P.certificateTarget('path', pth.id, courses, pr, gm, {}).finished === false);
+      ok(`path ${pth.id}: courses done and exam passed is allowed`, P.certificateTarget('path', pth.id, courses, pr, gm, full).finished === true);
+    }
     ok('stage certificates do not need the exam', P.certificateTarget('course', sysCs[0].id, courses, doneAll(sysCs[0]), gameAll(sysCs[0]), {}).finished === true);
     const { examView } = await server.ssrLoadModule('/src/ui/views/paths.js');
     ok('exam screen is locked before the courses are finished', (await examView('systems-programmer')).node.textContent.includes('open when every course'));
@@ -391,10 +400,13 @@ try {
     ok('certificate screen for an unfinished path says what is missing', (await certificateView('path', 'systems-programmer')).node.textContent.includes('Finish every lesson'));
     const { projectView } = await server.ssrLoadModule('/src/ui/views/project.js');
     ok('unknown project is handled', projectView('systems-programmer', 'nope').node.textContent.includes('Project not found'));
-    for (const pr of (await server.ssrLoadModule('/src/content/path-exams.js')).EXAMS['systems-programmer'].projects) {
-      const v = projectView('systems-programmer', pr.id);
-      ok(`project screen ${pr.id} renders with its brief and Check button`, v.node.textContent.includes('Check my project') && v.node.textContent.includes(pr.prompt.slice(0, 20).replace(/\*\*/g, '')));
-      v.cleanup?.();
+    const allExams = (await server.ssrLoadModule('/src/content/path-exams.js')).EXAMS;
+    for (const [pathId, exam] of Object.entries(allExams)) {
+      for (const pr of exam.projects) {
+        const v = await projectView(pathId, pr.id);
+        ok(`project screen ${pr.id} renders with its brief and Check button`, v.node.textContent.includes('Check my project') && v.node.textContent.includes(pr.prompt.slice(0, 20).replace(/\*\*/g, '')));
+        v.cleanup?.();
+      }
     }
     console.log('  Release 3: review rules, 19 badges, 7-language playground, colour contrast checked');
     console.log('  Release 4: career paths and certificate rules checked');

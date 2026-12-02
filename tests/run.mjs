@@ -17,7 +17,7 @@ import { dayKey } from '../src/lib/storage.js';
 import { solutions } from './solutions.mjs';
 import { examSolutions } from './solutions-exams.mjs';
 import { EXAMS } from '../src/content/path-exams.js';
-import { PASS_AVERAGE, PASS_EACH, scoreOf, examStatus, examAdvice, recordProject, getExamScores } from '../src/lib/exams.js';
+import { PASS_AVERAGE, PASS_EACH, scoreOf, examStatus, examAdvice, recordProject, getExamScores, sectionOf, codeFor } from '../src/lib/exams.js';
 import { runJava, closeJava, javaStats } from './java-node.mjs';
 import { runRealCpp, prefetchRealCpp, closeRealCpp, collectPrograms, realCppBackend } from './realcpp.mjs';
 import { normalizeJava, javaRunInfo } from '../src/lib/javasource.js';
@@ -189,18 +189,36 @@ section('Path exams (reference solution passes every checkpoint, starter does no
   for (const exam of Object.values(EXAMS)) {
     check(`exam ${exam.pathId}: has 3 projects`, exam.projects.length === 3);
     for (const p of exam.projects) {
+      const isWeb = p.language === 'web';
+      const points = isWeb ? checkList(p).filter((c) => !c.do) : p.tests;
       check(`project ${p.id}: unique id, not an exercise id`, !projectIds.has(p.id) && !everyExerciseId.has(p.id));
       projectIds.add(p.id);
-      check(`project ${p.id}: has a prompt, a starter, 3 hints and at least 5 checkpoints`, !!p.prompt && !!p.starter && p.hints?.length === 3 && p.tests?.length >= 5);
-      check(`project ${p.id}: some checkpoints are hidden and some are visible`, p.tests.some((t) => t.hidden) && p.tests.some((t) => !t.hidden));
-      check(`project ${p.id}: every checkpoint has a name and a different input`, p.tests.every((t) => t.name) && new Set(p.tests.map((t) => t.input)).size === p.tests.length);
+      check(`project ${p.id}: has a prompt, a starter, 3 hints and at least 5 checkpoints`, !!p.prompt && !!p.starter && p.hints?.length === 3 && points.length >= 5);
+      check(`project ${p.id}: some checkpoints are hidden and some are visible`, points.some((t) => t.hidden) && points.some((t) => !t.hidden));
+      if (!isWeb) check(`project ${p.id}: every checkpoint has a name`, points.every((t) => t.name));
+      if (!isWeb) check(`project ${p.id}: no two checkpoints are the same question on the same data`, new Set(p.tests.map((t) => `${t.section || ''}|${t.input}`)).size === p.tests.length);
+      if (p.language === 'sql') check(`project ${p.id}: starter has a marker line for every question`, p.tests.every((t) => sectionOf(p.starter, t.section).length > 0));
       const sol = examSolutions[p.id];
       check(`project ${p.id}: has a reference solution`, !!sol);
       if (!sol) continue;
-      const good = await gradeExercise(p, (input) => runLang(p.language, sol, input));
-      check(`project ${p.id}: solution passes every checkpoint`, good.passed, good.cases.filter((c) => !c.passed).map((c) => `${c.name}: expected ${JSON.stringify(c.expected)} got ${JSON.stringify(c.actual)} ${c.error || ''}`).join(' | '));
-      const bad = await gradeExercise(p, (input) => runLang(p.language, p.starter, input));
-      check(`project ${p.id}: untouched starter passes fewer than half of the checkpoints`, bad.passedCount < p.tests.length / 2, `passed ${bad.passedCount}`);
+      let good;
+      let bad;
+      if (isWeb) {
+        good = await gradeWebNode(p, sol);
+        bad = await gradeWebNode(p, p.starter);
+      } else {
+        const runWith = (code) => (input, test) => runLang(p.language, codeFor(code, test), input);
+        good = await gradeExercise(p, runWith(sol));
+        bad = await gradeExercise(p, runWith(p.starter));
+      }
+      check(`project ${p.id}: solution passes every checkpoint`, good.passed, (good.cases || good.results || []).filter((c) => !c.passed).map((c) => `${c.name || c.label}: expected ${JSON.stringify(c.expected)} got ${JSON.stringify(c.actual)} ${c.error || ''}`).join(' | '));
+      check(`project ${p.id}: untouched starter passes fewer than half of the checkpoints`, bad.passedCount < bad.total / 2, `passed ${bad.passedCount} of ${bad.total}`);
+      if (p.language === 'sql') {
+        // Marking is per question: a missing marker loses that question and merges it into the one before it (two at most).
+        const damaged = sol.replace(/^-- Q3/m, '-- Q three');
+        const half = await gradeExercise(p, (input, test) => runLang(p.language, codeFor(damaged, test), input));
+        check(`project ${p.id}: losing one marker loses at most two questions`, half.passedCount >= p.tests.length - 2 && half.passedCount < p.tests.length, `passed ${half.passedCount}`);
+      }
     }
   }
   for (const id of Object.keys(examSolutions)) check(`exam solution ${id} belongs to a real project`, projectIds.has(id));
