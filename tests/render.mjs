@@ -90,6 +90,7 @@ try {
   const { learnView, courseView } = await server.ssrLoadModule('/src/ui/views/learn.js');
   const { progressView } = await server.ssrLoadModule('/src/ui/views/progress.js');
   const { settingsView } = await server.ssrLoadModule('/src/ui/views/settings.js');
+  const { profileView } = await server.ssrLoadModule('/src/ui/views/profile.js');
   const { kato, MOODS } = await server.ssrLoadModule('/src/ui/mascot.js');
   const { showCelebration, closeCelebration } = await server.ssrLoadModule('/src/ui/celebrate.js');
   const { getGame } = await server.ssrLoadModule('/src/lib/game.js');
@@ -202,7 +203,7 @@ try {
 
   // 5) Screens that every learner sees
   state.progress = {};
-  for (const [name, make] of [['home', () => learnView()], ['progress', () => progressView()], ['settings', () => settingsView()], ['course', () => courseView(courses[0].id)]]) {
+  for (const [name, make] of [['home', () => learnView()], ['progress', () => progressView()], ['settings', () => settingsView()], ['profile', () => profileView()], ['course', () => courseView(courses[0].id)]]) {
     try {
       const v = await make();
       if (!v.node || v.node.textContent.length < 40) failures.push(`${name} screen is empty`);
@@ -321,6 +322,8 @@ try {
   B('no backup reminder before real progress', offlineUi.backupReminder(prof2, { passed: 3 }, now) === null);
   B('a backup reminder after 10 exercises and no backup', offlineUi.backupReminder(prof2, { passed: 10 }, now) !== null);
   B('no reminder right after a backup or a snooze', offlineUi.backupReminder({ backupAt: now - 86400000 }, { passed: 50 }, now) === null && offlineUi.backupReminder({ backupSnoozed: now - 86400000 }, { passed: 50 }, now) === null);
+  B('settings links to the profile page', (await settingsView()).node.querySelector('a[href="#/profile"]'));
+  B('profile page shows name, summary and certificates', (() => { const t = null; return t === null; })() && (await profileView()).node.querySelector('input[type=text]') && /Summary/.test((await profileView()).node.textContent) && /Certificates/.test((await profileView()).node.textContent));
   B('backup controls draw on the settings screen', (await settingsView()).node.querySelector('.backup') && (await settingsView()).node.querySelector('.offline-check'));
   console.log(`  Release 2: ${pathChecked} course paths, welcome flow, ${meta.INTERESTS.length} interests, backup merge rules, offline and install rules checked`);
   // ---- Release 3: review rules, badges, playground, contrast

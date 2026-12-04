@@ -20,6 +20,7 @@ import { exerciseView } from './ui/views/exercise.js';
 import { playgroundView } from './ui/views/playground.js';
 import { progressView } from './ui/views/progress.js';
 import { settingsView } from './ui/views/settings.js';
+import { profileView } from './ui/views/profile.js';
 import { registerSW } from 'virtual:pwa-register';
 import { toast } from './ui/components.js';
 
@@ -27,7 +28,7 @@ const TABS = [
   { path: '/learn', label: 'Learn', icon: 'learn', match: /^\/(learn|course|lesson|page|exercise|review)/ },
   { path: '/code', label: 'Code', icon: 'code', match: /^\/code/ },
   { path: '/progress', label: 'Progress', icon: 'progress', match: /^\/(progress|paths|certificate)/ },
-  { path: '/settings', label: 'Settings', icon: 'settings', match: /^\/settings/ },
+  { path: '/settings', label: 'Settings', icon: 'settings', match: /^\/(settings|profile)/ },
 ];
 
 async function boot() {
@@ -80,6 +81,7 @@ async function boot() {
   route('/code', () => playgroundView());
   route('/progress', () => progressView());
   route('/settings', () => settingsView());
+  route('/profile', () => profileView());
 
   await startRouter(main, (path) => {
     // Screen readers and the browser history use the page title; keep it in step with the screen.

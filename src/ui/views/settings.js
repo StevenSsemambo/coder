@@ -8,6 +8,24 @@ import { feel } from '../feedback.js';
 import { offlineCheckCard, installCard, backupCard } from '../offline-ui.js';
 import { DAILY_GOALS, getGame, setDailyGoal } from '../../lib/game.js';
 
+// The contact address is set at build time (VITE_FEEDBACK_EMAIL), so it is not written into the source.
+export const FEEDBACK_EMAIL = import.meta.env?.VITE_FEEDBACK_EMAIL || '';
+
+/** A mailto link with the details that help us fix a problem already filled in. No personal data is added. */
+export function feedbackLink() {
+  const body = ['Tell us what happened or what you would like:', '', '', '', '---', 'Please keep the lines below, they help us find the problem.', `Phone and browser: ${navigator.userAgent}`, `Screen: ${screen.width}x${screen.height}`, `Page: ${location.hash || '#/'}`, `Date: ${new Date().toISOString().slice(0, 10)}`].join('\n');
+  return `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('SayMaCoder feedback')}&body=${encodeURIComponent(body)}`;
+}
+
+async function copyEmail() {
+  try {
+    await navigator.clipboard.writeText(FEEDBACK_EMAIL);
+    toast('Email address copied.');
+  } catch {
+    toast(`Our email is ${FEEDBACK_EMAIL}`);
+  }
+}
+
 export async function settingsView() {
   const persist = async () => {
     await saveSettings(state.settings);
@@ -125,6 +143,7 @@ export async function settingsView() {
     'div',
     { class: 'view' },
     h('h1', null, 'Settings'),
+    h('a', { class: 'card review-home', href: '#/profile' }, h('span', { class: 'review-emoji', 'aria-hidden': 'true' }, '👤'), h('div', { class: 'grow' }, h('strong', null, 'Your profile'), h('p', { class: 'muted small' }, 'Your name, progress summary and certificates')), h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')),
     h('h2', { class: 'section-title' }, 'Ready for offline?'),
     offlineSlot,
     install,
@@ -145,6 +164,14 @@ export async function settingsView() {
     cacheSupported() ? [storageNote, persistBtn] : h('p', { class: 'muted' }, 'Storage controls are not available in this browser.'),
     h('h2', { class: 'section-title' }, 'Your journey'),
     h('a', { class: 'btn btn-block', href: '#/welcome' }, 'Choose my starting course again'),
+    FEEDBACK_EMAIL
+      ? [
+          h('h2', { class: 'section-title' }, 'Help us improve'),
+          h('p', { class: 'muted' }, 'Found a mistake, a bug, or something confusing? Tell us. We read every message.'),
+          h('a', { class: 'btn btn-primary btn-block', href: feedbackLink(), id: 'send-feedback' }, 'Send feedback by email'),
+          h('button', { class: 'btn btn-ghost btn-block', type: 'button', onclick: copyEmail }, `Copy email address (${FEEDBACK_EMAIL})`),
+        ]
+      : null,
     h('h2', { class: 'section-title' }, 'About'),
     h('p', { class: 'muted' }, 'SayMaCoder. Everything runs on your phone. Your code and progress never leave it.'),
     h('p', { class: 'muted small' }, 'Made by SayMyTech Developers.'),

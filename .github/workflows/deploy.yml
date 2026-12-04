@@ -38,6 +38,9 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Contact address for the Settings > Send feedback button (repository variable, Settings > Variables).
+          VITE_FEEDBACK_EMAIL: ${{ vars.FEEDBACK_EMAIL }}
 
       - uses: actions/upload-pages-artifact@v3
         with:
