@@ -174,7 +174,7 @@ export async function settingsView() {
       : null,
     h('h2', { class: 'section-title' }, 'About'),
     h('p', { class: 'muted' }, 'SayMaCoder. Everything runs on your phone. Your code and progress never leave it.'),
-    h('p', { class: 'muted small' }, 'Made by SayMyTech Developers.'),
+    h('p', { class: 'made-by' }, h('span', null, 'Made by'), h('strong', null, 'STEVEN SSEMA')),
   );
   return { node };
 }
