@@ -597,3 +597,8 @@ html { font-size: calc(16px * var(--scale)); }
 .wk-day.on .wk-dot { background: color-mix(in srgb, var(--gold) 25%, var(--surface)); }
 .wk-day.ice .wk-dot { background: color-mix(in srgb, #1cb0f6 22%, var(--surface)); }
 .wk-day.today .wk-dot { outline: 3px solid var(--course, var(--accent)); outline-offset: 2px; }
+
+.kato-tear { animation: tear 1.6s ease-in infinite; transform-box: fill-box; }
+@keyframes tear { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(10px); opacity: 0; } }
+.kato-sad, .kato-sleepy, .kato-cry { animation: none; }
+@media (prefers-reduced-motion: reduce) { .kato-tear { animation: none; } }

@@ -3,6 +3,8 @@ import { courses, courseProgress, getCourse, flatExercises } from '../../content
 import { state } from '../../state.js';
 import { progressBar } from '../components.js';
 import { katoSays, pickLine } from '../mascot.js';
+import { katoMood } from '../../lib/kato-mood.js';
+import { setKatoFavicon } from '../../lib/kato-icon.js';
 import { feel } from '../feedback.js';
 import { go } from '../router.js';
 import { metaOf } from '../course-meta.js';
@@ -128,10 +130,12 @@ export async function learnView() {
     progressBar(lv.pct / 100),
   );
 
+  const mood = katoMood({ days, goalReached: day.reached, started });
+  setKatoFavicon(mood.mood); // the browser tab shows Kato's mood too
   const node = h(
     'div',
     { class: 'view home' },
-    katoSays(started ? 'cheer' : 'happy', pickLine(started ? 'back' : 'ready', stats.xp + stats.streak), { size: 64 }),
+    katoSays(mood.mood, pickLine(mood.line, stats.xp + stats.streak), { size: 64 }),
     continueCard(up),
     needBanner,
     started ? [dayHolder, weekStrip(days, game), waiting ? reviewCard(waiting) : null, status] : dayHolder,
