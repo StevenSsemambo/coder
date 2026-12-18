@@ -9,8 +9,8 @@ import { buildSteps, isQuestion } from '../steps.js';
 import { katoSays, pickLine } from '../mascot.js';
 import { feel } from '../feedback.js';
 import { setLast, getResume, setResume } from '../../lib/storage.js';
-import { getGame, isLessonDone } from '../../lib/game.js';
-import { onLessonReached } from '../rewards.js';
+import { getGame, isLessonDone, loadStats } from '../../lib/game.js';
+import { onLessonReached, courseOf } from '../rewards.js';
 import { progressBar } from '../components.js';
 import { metaOf } from '../course-meta.js';
 import { packBanner } from '../offline-ui.js';
@@ -39,6 +39,8 @@ export async function stepLessonView(courseId, lessonId) {
   let ctx = { cleanups: [] };
   let rewarded = false;
   let gone = false;
+  const firstTry = new Map(); // step -> answered right with no wrong try
+  const panel = h('div', { class: 'step-panel' }); // Kato and the explanation, above the button
   setLast(courseId, lessonId);
   document.body.classList.add('in-lesson');
 
@@ -70,6 +72,7 @@ export async function stepLessonView(courseId, lessonId) {
   function disposeStep() {
     ctx.cleanups.forEach((fn) => fn());
     ctx = { cleanups: [] };
+    panel.replaceChildren();
   }
 
   function go(i) {
@@ -111,11 +114,13 @@ export async function stepLessonView(courseId, lessonId) {
         ? {
             giveUpAfter: 2,
             onResult: (r) => {
+              if (!firstTry.has(step)) firstTry.set(step, r.correct);
               feel(r.correct ? 'ok' : 'tap');
               replace(slot, katoSays(r.correct ? 'cheer' : 'think', pickLine(r.correct ? 'right' : 'reveal', seed + step)));
               unlock();
             },
             onWrong: (n) => {
+              firstTry.set(step, false);
               feel('wrong');
               replace(slot, katoSays('oops', pickLine('wrong', seed + n)));
             },
@@ -129,6 +134,52 @@ export async function stepLessonView(courseId, lessonId) {
       content.push(st.blocks.map(({ block, index }) => renderBlock(block, { language: course.language, index, ctx })));
     }
     replace(body, h('div', { class: 'step-in' }, content));
+    if (st.kind === 'do' && isQuestion(st.blocks[0].block)) {
+      const feedback = body.querySelector('.feedback');
+      panel.append(slot, ...(feedback ? [feedback] : []));
+      if (step >= reached) useDockCheck();
+    }
+  }
+
+  /** One big Check button in the dock: pick an answer, then check it. */
+  function useDockCheck() {
+    const own = [...body.querySelectorAll('button.btn')].find((b) => b.textContent.trim() === 'Check');
+    const choices = [...body.querySelectorAll('.choice')];
+    if (!own && !choices.length) return;
+    let picked = null;
+    let checking = false;
+    const check = h('button', { class: 'btn btn-primary btn-block', type: 'button', disabled: !own }, 'Check');
+    check.addEventListener('click', () => {
+      if (own) return own.click();
+      const choice = picked;
+      if (!choice) return;
+      picked = null;
+      check.disabled = true;
+      choice.classList.remove('picked');
+      checking = true;
+      choice.click();
+      checking = false;
+    });
+    own?.classList.add('hidden');
+    choices.forEach((c) => c.parentElement.addEventListener('click', (e) => {
+      if (checking || e.target.closest('.choice') !== c || c.disabled) return;
+      e.stopPropagation(); // only select for now
+      choices.forEach((x) => x.classList.toggle('picked', x === c));
+      picked = c;
+      check.disabled = false;
+      feel('tap');
+    }, true));
+    replace(nextSlot, check);
+  }
+
+  function summary() {
+    const box = h('div', { class: 'card lesson-summary' });
+    const right = [...firstTry.values()].filter(Boolean).length;
+    loadStats(courseOf).then(({ stats }) => {
+      const item = (value, label) => h('div', null, h('strong', null, String(value)), h('span', { class: 'muted small' }, label));
+      replace(box, h('div', { class: 'summary-row' }, firstTry.size ? item(`${Math.round((right / firstTry.size) * 100)}%`, 'right first time') : null, item(stats.xp, 'total XP'), item(stats.streak, 'day streak')));
+    }).catch(() => box.remove());
+    return box;
   }
 
   function drawPractice() {
@@ -138,6 +189,7 @@ export async function stepLessonView(courseId, lessonId) {
       'div',
       { class: 'practice-step' },
       katoSays('cheer', pickLine('practice', seed)),
+      summary(),
       h('h2', { class: 'lesson-h' }, 'Practice'),
       list.length ? h('p', { class: 'muted' }, 'Do these one by one. Hints are free.') : h('p', { class: 'muted' }, 'This lesson has no exercises. You are ready for the next one.'),
       list.map((e) => {
@@ -173,7 +225,7 @@ export async function stepLessonView(courseId, lessonId) {
     ),
     h('div', { class: 'step-meta' }, h('span', { class: 'step-title' }, lesson.title), counter),
     body,
-    h('div', { class: 'step-dock' }, backBtn, nextSlot),
+    h('div', { class: 'step-dock' }, panel, backBtn, nextSlot),
   );
 
   draw();

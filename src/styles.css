@@ -553,3 +553,20 @@ html { font-size: calc(16px * var(--scale)); }
 .view, .view > *, .step-body, .step-in, .step-in > *, .try > *, .stdin-wrap > * { min-width: 0; max-width: 100%; }
 .try-mount, .try-mount .cm-editor, .editor-mount .cm-editor { max-width: 100%; }
 .stdin { box-sizing: border-box; max-width: 100%; }
+
+/* chunky, pressable controls */
+.btn:not(.btn-ghost), .choice { box-shadow: 0 4px 0 color-mix(in srgb, var(--ink) 18%, transparent); transition: transform 0.06s, box-shadow 0.06s; }
+.btn-primary:not(.btn-ghost) { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 60%, #000); }
+.btn:not(.btn-ghost):not(:disabled):active, .choice:not(:disabled):active { transform: translateY(4px); box-shadow: 0 0 0 transparent; }
+.choice.picked { border: 2px solid var(--course, var(--accent)); background: color-mix(in srgb, var(--course, var(--accent)) 14%, var(--surface)); }
+.step-dock { flex-wrap: wrap; }
+.step-panel { flex-basis: 100%; min-width: 0; max-height: 40vh; overflow-y: auto; display: grid; gap: 8px; }
+.step-panel:not(:has(.kato-slot > *, .feedback > *)) { display: none; }
+.step-panel .feedback > * { animation: panel-up 0.25s ease; }
+.step-panel .kato-slot > * { animation: kato-hop 0.45s ease; }
+.summary-row { display: flex; justify-content: space-around; text-align: center; gap: 8px; }
+.summary-row div { display: grid; }
+.summary-row strong { font-size: 1.5rem; }
+@keyframes panel-up { from { transform: translateY(16px); opacity: 0; } }
+@keyframes kato-hop { 40% { transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { .step-panel * { animation: none !important; } }

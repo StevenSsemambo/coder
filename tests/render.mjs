@@ -119,8 +119,10 @@ try {
   const solveStep = (body, block) => {
     if (['predict', 'bug', 'quiz', 'see'].includes(block.t)) {
       const wrong = [...body.querySelectorAll('button.choice')].filter((b) => b.textContent !== block.options[block.answer]);
-      wrong[0].click();
-      wrong[1] ? wrong[1].click() : [...body.querySelectorAll('button.choice')].find((b) => b.textContent === block.options[block.answer]).click();
+      // Pick an answer, then press the big Check button in the dock, the way a learner does.
+      const answer = (btn) => { btn.click(); const dock = body.querySelector('.step-next button'); if (dock && dock.textContent === 'Check' && !dock.disabled) dock.click(); };
+      answer(wrong[0]);
+      wrong[1] ? answer(wrong[1]) : answer([...body.querySelectorAll('button.choice')].find((b) => b.textContent === block.options[block.answer]));
     } else if (block.t === 'fill') {
       const check = [...body.querySelectorAll('button')].find((b) => b.textContent === 'Check');
       body.querySelectorAll('select.gap').forEach((sel, i) => {
@@ -153,10 +155,10 @@ try {
         const st = steps[i];
         let next = view.node.querySelector('.step-next button');
         if (!next) throw new Error(`step ${i + 1} has no Continue button`);
-        if (st.kind === 'do' && next.disabled) {
-          solveStep(body, st.blocks[0].block);
+        if (st.kind === 'do' && (next.disabled || next.textContent === 'Check')) {
+          solveStep(view.node, st.blocks[0].block);
           next = view.node.querySelector('.step-next button');
-          if (next.disabled) throw new Error(`step ${i + 1} (${st.blocks[0].block.t}) stayed locked after two wrong tries: the learner would be stuck`);
+          if (next.disabled || next.textContent === 'Check') throw new Error(`step ${i + 1} (${st.blocks[0].block.t}) stayed locked after two wrong tries: the learner would be stuck`);
         }
         next.click();
       }
