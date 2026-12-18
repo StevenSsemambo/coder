@@ -33,14 +33,15 @@ export function levelInfo(xp) {
 }
 
 /** Consecutive active days, ending today or yesterday (a streak survives until the end of tomorrow). */
-export function streakOf(days = [], now = new Date()) {
-  const set = new Set(days);
+export function streakOf(days = [], now = new Date(), frozen = []) {
+  const real = new Set(days);
+  const set = new Set([...days, ...frozen]); // a frozen day keeps the chain alive but does not add to the count
   const cursor = new Date(now);
-  const activeToday = set.has(dayKey(cursor));
+  const activeToday = real.has(dayKey(cursor));
   if (!activeToday) cursor.setDate(cursor.getDate() - 1);
   let current = 0;
   while (set.has(dayKey(cursor))) {
-    current += 1;
+    if (real.has(dayKey(cursor))) current += 1;
     cursor.setDate(cursor.getDate() - 1);
   }
   return { current, activeToday, totalDays: set.size };
@@ -71,7 +72,7 @@ export function computeStats({ progress = {}, game = {}, days = [], courseOf = (
     const c = courseOf(id);
     if (c) byCourse[c] = (byCourse[c] || 0) + 1;
   }
-  const streak = streakOf(days, now);
+  const streak = streakOf(days, now, game.frozen);
   return { passed: passedEntries.length, stars, perfect, lessonsDone, fixed, byCourse, topCourse: Math.max(0, ...Object.values(byCourse)), courses: courses.size, xp, level: levelInfo(xp), streak: streak.current, activeToday: streak.activeToday, totalDays: streak.totalDays };
 }
 
@@ -116,6 +117,20 @@ export function todayProgress({ attempts = [], game = {}, now = new Date() } = {
 }
 
 // ---- persistence -------------------------------------------------------------------------------------------------
+export const FREEZE_EVERY = 7; // one streak freeze for every 7 active days
+export const MAX_FREEZES = 2;
+
+/** Pure: earn freezes, and spend one when exactly one day was missed. Returns the new game record (or the same one). */
+export function applyFreeze(game = {}, days = [], now = new Date()) {
+  let { freezes = 0, freezeEarned = 0, frozen = [] } = game;
+  const target = Math.floor(new Set(days).size / FREEZE_EVERY);
+  if (target > freezeEarned) { freezes = Math.min(MAX_FREEZES, freezes + target - freezeEarned); freezeEarned = target; }
+  const chain = new Set([...days, ...frozen]);
+  const back = (n) => { const d = new Date(now); d.setDate(d.getDate() - n); return dayKey(d); };
+  if (freezes > 0 && !chain.has(back(0)) && !chain.has(back(1)) && chain.has(back(2))) { frozen = [...frozen, back(1)]; freezes -= 1; }
+  return freezes === (game.freezes || 0) && freezeEarned === (game.freezeEarned || 0) ? game : { ...game, freezes, freezeEarned, frozen };
+}
+
 export const getGame = async () => ({ lessons: {}, badges: {}, solutions: {}, fixed: {}, goal: DEFAULT_DAILY_GOAL, ...(await kvGet('game', {})) });
 const saveGame = (game) => kvSet('game', game);
 
@@ -134,7 +149,9 @@ export async function markSolutionUsed(exerciseId) {
 
 /** Load everything the rules need, from storage. `courseOf` maps an exercise id to its course id. */
 export async function loadStats(courseOf, now = new Date()) {
-  const [progress, game, days, attempts] = await Promise.all([kvGet('progress', {}), getGame(), kvGet('days', []), kvGet('attempts', [])]);
+  const [progress, stored, days, attempts] = await Promise.all([kvGet('progress', {}), getGame(), kvGet('days', []), kvGet('attempts', [])]);
+  const game = applyFreeze(stored, days, now);
+  if (game !== stored) await saveGame(game);
   return { stats: computeStats({ progress, game, days, courseOf, now }), game, progress, days, attempts };
 }
 

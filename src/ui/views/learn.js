@@ -11,8 +11,8 @@ import { lessonFinished } from '../../lib/journey.js';
 import { packBanner } from '../offline-ui.js';
 import { installCard, backupReminder } from '../offline-ui.js';
 import { reviewList } from '../../lib/review.js';
-import { getLast, getResume } from '../../lib/storage.js';
-import { loadStats, setDailyGoal, todayProgress, DAILY_GOALS, getGame } from '../../lib/game.js';
+import { getLast, getResume, dayKey } from '../../lib/storage.js';
+import { loadStats, setDailyGoal, MAX_FREEZES, todayProgress, DAILY_GOALS, getGame } from '../../lib/game.js';
 import { nextUp } from '../../lib/journey.js';
 import { courseOf } from '../rewards.js';
 
@@ -63,12 +63,30 @@ function dailyCard(day, goalControl) {
   );
 }
 
+/** Monday to Sunday of this week: practised, frozen, today and still to come, plus the streak freezes in hand. */
+function weekStrip(days = [], game = {}) {
+  const real = new Set(days);
+  const frozen = new Set(game.frozen || []);
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const cells = [...'MTWTFSS'].map((letter, n) => {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + n);
+    const key = dayKey(d);
+    const state = real.has(key) ? 'on' : frozen.has(key) ? 'ice' : '';
+    return h('div', { class: `wk-day ${state} ${key === dayKey(now) ? 'today' : ''}`, 'aria-label': `${key}${state === 'on' ? ', practised' : state === 'ice' ? ', saved by a streak freeze' : ''}` }, h('span', { class: 'muted small' }, letter), h('span', { class: 'wk-dot', 'aria-hidden': 'true' }, state === 'on' ? '🔥' : state === 'ice' ? '❄️' : ''));
+  });
+  const n = game.freezes || 0;
+  return h('div', { class: 'card week-strip' }, h('div', { class: 'wk-row' }, cells), h('p', { class: 'muted small' }, `❄️ ${n} of ${MAX_FREEZES} streak freezes. You earn one for every 7 days you practise, and it saves your streak if you miss a day.`));
+}
+
 function reviewCard(n) {
   return h('a', { class: 'card review-home', href: '#/review', onclick: () => feel('tap') }, h('span', { class: 'review-emoji', 'aria-hidden': 'true' }, '🔁'), h('div', { class: 'grow' }, h('strong', null, 'Practise your mistakes'), h('p', { class: 'muted small' }, `${n} exercise${n === 1 ? '' : 's'} to make stronger`)), h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›'));
 }
 
 export async function learnView() {
-  const [{ stats, game, attempts }, last, resume, profile] = await Promise.all([loadStats(courseOf), getLast(), getResume(), getProfile()]);
+  const [{ stats, game, attempts, days }, last, resume, profile] = await Promise.all([loadStats(courseOf), getLast(), getResume(), getProfile()]);
   const brandNew = stats.passed === 0 && stats.lessonsDone === 0 && !last;
   // A brand-new learner meets Kato first and picks what to build (see views/welcome.js).
   if (brandNew && !profile.welcomed) {
@@ -116,7 +134,7 @@ export async function learnView() {
     katoSays(started ? 'cheer' : 'happy', pickLine(started ? 'back' : 'ready', stats.xp + stats.streak), { size: 64 }),
     continueCard(up),
     needBanner,
-    started ? [dayHolder, waiting ? reviewCard(waiting) : null, status] : dayHolder,
+    started ? [dayHolder, weekStrip(days, game), waiting ? reviewCard(waiting) : null, status] : dayHolder,
     brandNew || stats.passed + stats.lessonsDone < 1 || profile.installDismissed ? null : installCard(),
     backupReminder(profile, stats),
     h('h2', { class: 'section-title' }, 'Courses'),

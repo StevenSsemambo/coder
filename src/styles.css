@@ -588,3 +588,12 @@ html { font-size: calc(16px * var(--scale)); }
 .path.winding .you-are-here { position: static; animation: hop 1.2s ease-in-out infinite; }
 @keyframes hop { 50% { transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .path.winding .you-are-here { animation: none; } }
+
+/* week strip and streak freezes */
+.week-strip { display: grid; gap: 8px; }
+.wk-row { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.wk-day { display: grid; gap: 4px; justify-items: center; }
+.wk-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--line); font-size: 1rem; }
+.wk-day.on .wk-dot { background: color-mix(in srgb, var(--gold) 25%, var(--surface)); }
+.wk-day.ice .wk-dot { background: color-mix(in srgb, #1cb0f6 22%, var(--surface)); }
+.wk-day.today .wk-dot { outline: 3px solid var(--course, var(--accent)); outline-offset: 2px; }
