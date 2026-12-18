@@ -602,3 +602,14 @@ html { font-size: calc(16px * var(--scale)); }
 @keyframes tear { 0% { transform: translateY(0); opacity: 0.9; } 100% { transform: translateY(10px); opacity: 0; } }
 .kato-sad, .kato-sleepy, .kato-cry { animation: none; }
 @media (prefers-reduced-motion: reduce) { .kato-tear { animation: none; } }
+
+/* fix: the zig-zag path must never push the page sideways */
+.course-page, .path-level { overflow-x: clip; }
+.path.winding .path-node { transform: none; }
+.path.winding .path-link { width: fit-content; max-width: 100%; margin-inline: auto; transform: translateX(var(--shift, 0)); }
+
+/* fix: keep Back and Continue on screen while typing code (the editor's symbol bar sits just above them) */
+.in-lesson.typing .step-dock { display: flex; padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); }
+.in-lesson.typing .step-dock .btn { min-height: 44px; }
+.in-lesson.typing .step-panel { display: none; }
+.in-lesson.typing main { padding-bottom: 76px; }
