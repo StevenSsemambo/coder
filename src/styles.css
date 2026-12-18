@@ -614,7 +614,7 @@ html { font-size: calc(16px * var(--scale)); }
 .in-lesson.typing .step-panel { display: none; }
 .in-lesson.typing main { padding-bottom: 76px; }
 
-/* credit line at the bottom of Settings: a bright band so it is noticed */
-.made-by { display: grid; justify-items: center; gap: 2px; margin: 20px 0 8px; padding: 14px 16px; border-radius: 16px; text-align: center; color: #1c1b18; background: linear-gradient(135deg, #f7d154, #ff9a5b 60%, #ff6f61); box-shadow: 0 4px 0 color-mix(in srgb, #ff6f61 65%, #000); }
-.made-by span { font-size: 0.85rem; font-weight: 700; opacity: 0.8; }
-.made-by strong { font-size: 1.3rem; font-weight: 900; letter-spacing: 0.06em; }
+/* credit line at the bottom of Settings: a compact bright band so it is noticed */
+.made-by { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin: 16px 0 6px; padding: 7px 12px; border-radius: 12px; text-align: center; color: #1c1b18; background: linear-gradient(135deg, #f7d154, #ff9a5b 60%, #ff6f61); box-shadow: 0 3px 0 color-mix(in srgb, #ff6f61 65%, #000); }
+.made-by span { font-size: 0.8rem; font-weight: 700; opacity: 0.8; }
+.made-by strong { font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; }
