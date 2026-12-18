@@ -570,3 +570,21 @@ html { font-size: calc(16px * var(--scale)); }
 @keyframes panel-up { from { transform: translateY(16px); opacity: 0; } }
 @keyframes kato-hop { 40% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .step-panel * { animation: none !important; } }
+
+/* winding course path: round nodes zig-zag down the screen, one project per unit */
+.path-flag { background: var(--course); border-color: var(--course); color: #fff; box-shadow: 0 4px 0 color-mix(in srgb, var(--course) 60%, #000); }
+.path-flag strong, .path-flag .path-count { color: #fff; }
+.path.winding { padding: 8px 0 0; display: grid; gap: 6px; }
+.path.winding::before { display: none; }
+.path.winding .path-node { padding: 0; transform: translateX(var(--shift, 0)); }
+.path.winding .path-link { flex-direction: column; align-items: center; gap: 4px; text-align: center; position: relative; padding-top: 8px; }
+.path.winding .path-dot { width: 68px; height: 68px; margin: 0; font-size: 1.4rem; border: 0; background: var(--line); color: var(--muted); box-shadow: 0 6px 0 color-mix(in srgb, var(--ink) 20%, transparent); transition: transform 0.06s, box-shadow 0.06s; }
+.path.winding .path-link:active .path-dot { transform: translateY(6px); box-shadow: 0 0 0 transparent; }
+.path.winding .path-node.open .path-dot { background: color-mix(in srgb, var(--course) 22%, var(--surface)); color: var(--course); }
+.path.winding .path-node.current .path-dot { background: var(--course); color: #fff; box-shadow: 0 6px 0 color-mix(in srgb, var(--course) 60%, #000); }
+.path.winding .path-node.done .path-dot { background: var(--ok); color: #fff; box-shadow: 0 6px 0 color-mix(in srgb, var(--ok) 60%, #000); }
+.path.winding .path-node.boss .path-dot { width: 84px; height: 84px; border-radius: 28px; font-size: 2rem; background: var(--gold); color: #fff; box-shadow: 0 6px 0 color-mix(in srgb, var(--gold) 55%, #000); }
+.path.winding .path-name { font-weight: 700; max-width: 190px; line-height: 1.25; }
+.path.winding .you-are-here { position: static; animation: hop 1.2s ease-in-out infinite; }
+@keyframes hop { 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .path.winding .you-are-here { animation: none; } }

@@ -168,21 +168,33 @@ export async function courseView(courseId) {
     p.total > 0 && finished.every(Boolean) ? h('a', { class: 'card review-home', href: `#/certificate/course/${course.id}` }, h('span', { class: 'review-emoji', 'aria-hidden': 'true' }, '🎓'), h('div', { class: 'grow' }, h('strong', null, 'See your stage certificate'), h('p', { class: 'muted small' }, 'You finished this course. It is kept in your achievements.')), h('span', { class: 'chevron', 'aria-hidden': 'true' }, '›')) : null,
     course.subtitle ? h('details', { class: 'about-course' }, h('summary', null, 'About this course'), h('p', { class: 'muted' }, course.subtitle)) : null,
     groups.map((g) => {
-      const done = g.items.filter(({ i }) => finished[i]).length;
+      const items = g.items;
+      const done = items.filter(({ i }) => finished[i]).length;
       return h(
         'section',
         { class: 'path-level' },
         h('div', { class: 'path-flag' }, h('strong', null, g.name), h('span', { class: 'path-count' }, `${done}/${g.items.length}`)),
         h(
           'ol',
-          { class: 'path' },
-          g.items.map(({ lesson, i }) => {
+          { class: 'path winding' },
+          items.map(({ lesson, i }) => {
             const state2 = finished[i] ? 'done' : i === currentIndex ? 'current' : 'open';
             const ex = lesson.exercises.filter((e) => state.progress[e.id]?.passed).length;
+            const boss = /project|capstone/i.test(lesson.id); // the unit's project is the "boss" node
+            const slot = items.findIndex((x) => x.i === i);
+            const shift = [0, 38, 58, 38, 0, -38, -58, -38][slot % 8];
+            const mark = state2 === 'done' ? '✓' : boss ? '★' : String(i + 1);
             return h(
               'li',
-              { class: `path-node ${state2}` },
-              h('a', { class: 'path-link', href: `#/lesson/${course.id}/${lesson.id}`, 'aria-label': `${lesson.title}${state2 === 'done' ? ', finished' : state2 === 'current' ? ', up next' : ''}` }, h('span', { class: 'path-dot', 'aria-hidden': 'true' }, state2 === 'done' ? '✓' : String(i + 1)), h('div', { class: 'path-card' }, state2 === 'current' ? h('span', { class: 'you-are-here' }, 'You are here') : null, h('h3', null, lesson.title), h('p', { class: 'muted small' }, lesson.summary), h('span', { class: `chip ${ex === lesson.exercises.length && lesson.exercises.length ? 'chip-ok' : ''}` }, `${ex}/${lesson.exercises.length} exercises`))),
+              { class: `path-node ${state2}${boss ? ' boss' : ''}`, style: `--shift:${shift}px` },
+              h(
+                'a',
+                { class: 'path-link', href: `#/lesson/${course.id}/${lesson.id}`, 'aria-label': `${boss ? 'Project: ' : ''}${lesson.title}${state2 === 'done' ? ', finished' : state2 === 'current' ? ', up next' : ''}` },
+                state2 === 'current' ? h('span', { class: 'you-are-here' }, 'Start here') : null,
+                h('span', { class: 'path-dot', 'aria-hidden': 'true' }, mark),
+                h('span', { class: 'path-name' }, lesson.title),
+                h('span', { class: 'muted small' }, boss ? `Project · ${ex}/${lesson.exercises.length}` : `${ex}/${lesson.exercises.length} exercises`),
+              ),
             );
           }),
         ),
